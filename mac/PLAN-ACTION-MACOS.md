@@ -2,7 +2,7 @@
 
 **Date :** 29 novembre 2026
 **Machine de validation :** Mac Apple Silicon, macOS 26.6.2 (25G83), Swift 6.3.3, Xcode Command Line Tools
-**Objectif :** valider visuellement la v1.4 (renommage AV IP-Switch, lien pied de page localisé, bouton « Créer un raccourci », migration des préférences) et les tests réseau réels, puis publier la release macOS `v1.4` et mettre à jour le site web.
+**Objectif :** effectuer les vérifications manuelles réseau/visuelles restantes sur Mac et finaliser le déploiement production du site web depuis Windows (code, tests, build universel, release `v1.4-macos` et dépôt `angelivisions` déjà publiés).
 
 ---
 
@@ -10,7 +10,7 @@
 
 | Étape | État | Détail |
 |---|---|---|
-| Synchronisation Git | ✅ | Dépôt `danijay75/av-ip-switch` sur `main` (`ed81257`) |
+| Synchronisation Git | ✅ | Dépôt `danijay75/av-ip-switch` sur `main` (`44e8402`) |
 | Renommage & version `1.4` | ✅ | `Info.plist` (`AV IP-Switch`, `1.4`, `com.angelivisions.avipswitch`, `NSDesktopFolderUsageDescription`), `AppInfo.swift`, UI & traductions FR/EN/DE/ES |
 | Migration `UserDefaults` | ✅ | `PreferencesMigration.swift` : `EasyIPSwitch.*` (`termsAccepted`, `isDark`, `language`) et ancien domaine → `AVIPSwitch.*` |
 | Lien pied de page localisé | ✅ | `AppInfo.websiteURL(for:)` → `https://www.angelivisions.com/[lang]/av-ip-switch` |
@@ -153,7 +153,7 @@ affiche lui-même la boîte de dialogue.
 | C2 | Tester la quarantaine | Télécharger le DMG, l'ouvrir, vérifier Gatekeeper | ⏳ |
 | C3 | Signature Developer ID | Compte Apple Developer + certificat | ⏳ optionnel |
 | C4 | Notarisation | `notarytool submit` + `stapler` | ⏳ optionnel |
-| C5 | Publier release GitHub & site web | Release `v1.4-macos` + mise à jour `macVersion: "1.4"` sur `danijay75/angelivisions` | ⏳ |
+| C5 | Publier release GitHub & site web | Release `v1.4-macos` publiée ; `danijay75/angelivisions` mis à jour (`65dbda3`, `macVersion: "1.4"`) ; déploiement prod à lancer depuis Windows (`.\.agent\deploy.ps1`) | ✅ / ⏳ prod |
 | C6 | Vérifier les versions | `1.4` et `AV IP-Switch` dans `Info.plist`, `AppInfo.swift` et les tests | ✅ |
 
 Pour un usage local, la signature ad-hoc actuelle suffit. Pour une diffusion publique
