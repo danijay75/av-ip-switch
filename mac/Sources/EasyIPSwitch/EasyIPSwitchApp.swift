@@ -9,6 +9,7 @@ struct EasyIPSwitchApp: App {
     @StateObject private var language: LanguageStore
 
     init() {
+        PreferencesMigration.migrateStandardIfNeeded()
         let theme = ThemeState()
         _theme = StateObject(wrappedValue: theme)
         _model = StateObject(wrappedValue: AppModel())
@@ -149,7 +150,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let dirtyCount = model.cards.filter { $0.isDirty }.count
         let hasPendingChanges = dirtyCount > 0
-        let title = L.t("Quitter Easy IP-Switch ?")
+        let title = L.t("Quitter AV IP-Switch ?")
         let message: String
         let primaryText: String
         let secondaryText: String?
@@ -165,7 +166,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             message = L.t("Aucune modification n'est en attente.")
                 + "\n\n"
-                + L.t("Merci d'utiliser Easy IP-Switch. Avant de fermer, vous pouvez soutenir le projet : scannez le QR code ou ouvrez la page de don.")
+                + L.t("Merci d'utiliser AV IP-Switch. Avant de fermer, vous pouvez soutenir le projet : scannez le QR code ou ouvrez la page de don.")
             primaryText = L.t("Quitter")
             secondaryText = nil
         }

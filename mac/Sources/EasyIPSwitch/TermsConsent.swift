@@ -8,12 +8,19 @@ protocol TermsConsentStore {
 }
 
 final class UserDefaultsTermsConsentStore: TermsConsentStore {
-    static let defaultsKey = "EasyIPSwitch.termsAccepted"
+    static let defaultsKey = "AVIPSwitch.termsAccepted"
+    static let legacyDefaultsKey = "EasyIPSwitch.termsAccepted"
 
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        PreferencesMigration.migrateKey(
+            legacyKey: Self.legacyDefaultsKey,
+            newKey: Self.defaultsKey,
+            in: defaults,
+            legacySuite: PreferencesMigration.legacyUserDefaultsIfNeeded(for: defaults)
+        )
     }
 
     func isAccepted() -> Bool {

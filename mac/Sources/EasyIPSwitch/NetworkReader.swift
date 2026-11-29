@@ -9,8 +9,8 @@ struct NetworkReader {
     private let store: SCDynamicStore?
 
     init() {
-        preferences = SCPreferencesCreate(nil, "Easy IP-Switch" as CFString, nil)
-        store = SCDynamicStoreCreate(nil, "Easy IP-Switch" as CFString, nil, nil)
+        preferences = SCPreferencesCreate(nil, "AV IP-Switch" as CFString, nil)
+        store = SCDynamicStoreCreate(nil, "AV IP-Switch" as CFString, nil, nil)
     }
 
     func read() -> [AdapterInfo] {

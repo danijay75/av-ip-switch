@@ -136,7 +136,8 @@ enum L {
 @MainActor
 final class LanguageStore: ObservableObject {
     static let shared = LanguageStore()
-    static let defaultsKey = "EasyIPSwitch.language"
+    static let defaultsKey = "AVIPSwitch.language"
+    static let legacyDefaultsKey = "EasyIPSwitch.language"
 
     @Published private(set) var current: AppLanguage
 
@@ -146,6 +147,12 @@ final class LanguageStore: ObservableObject {
     init(defaults: UserDefaults = .standard, applyGlobally: Bool = true) {
         self.defaults = defaults
         self.applyGlobally = applyGlobally
+        PreferencesMigration.migrateKey(
+            legacyKey: Self.legacyDefaultsKey,
+            newKey: Self.defaultsKey,
+            in: defaults,
+            legacySuite: PreferencesMigration.legacyUserDefaultsIfNeeded(for: defaults)
+        )
         let stored = defaults.string(forKey: Self.defaultsKey)
         let language = AppLanguage(rawValue: stored ?? "") ?? .french
         current = language

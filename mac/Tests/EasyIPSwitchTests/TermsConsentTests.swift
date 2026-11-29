@@ -95,6 +95,8 @@ struct TermsConsentTests {
 
         for (language, mark) in languageMarks {
             let text = TermsContent.text(for: language)
+            #expect(text.contains("AV IP-Switch"), "Missing AV IP-Switch branding in \(language.rawValue)")
+            #expect(!text.contains("Easy IP-Switch"), "Legacy branding must not appear in \(language.rawValue)")
             #expect(text.contains("MIT"), "Missing MIT licence in \(language.rawValue)")
             #expect(text.contains(mark), "Missing \(mark) in \(language.rawValue)")
             #expect(text.contains("2016/679"), "Missing GDPR reference in \(language.rawValue)")
@@ -103,11 +105,22 @@ struct TermsConsentTests {
         }
     }
 
+    @Test("Migration de l'accord depuis EasyIPSwitch.termsAccepted")
+    func migratesLegacyTermsConsentKey() throws {
+        let (defaults, name) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: name) }
+
+        defaults.set(true, forKey: UserDefaultsTermsConsentStore.legacyDefaultsKey)
+        let store = UserDefaultsTermsConsentStore(defaults: defaults)
+        #expect(store.isAccepted())
+        #expect(defaults.bool(forKey: UserDefaultsTermsConsentStore.defaultsKey))
+    }
+
     @Test("Les libellés du dialogue sont traduits")
     func dialogLabelsAreTranslated() {
         let keys = [
             "Conditions d'utilisation et RGPD",
-            "Veuillez lire et accepter les présentes conditions pour utiliser Easy IP-Switch.",
+            "Veuillez lire et accepter les présentes conditions pour utiliser AV IP-Switch.",
             "100 % local · Aucune donnée personnelle collectée",
             "J'accepte",
             "Je refuse"

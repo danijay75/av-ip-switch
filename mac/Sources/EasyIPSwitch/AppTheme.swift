@@ -78,16 +78,27 @@ enum AppTheme {
 
 @MainActor
 final class ThemeState: ObservableObject {
-    private static let defaultsKey = "EasyIPSwitch.isDark"
+    static let defaultsKey = "AVIPSwitch.isDark"
+    static let legacyDefaultsKey = "EasyIPSwitch.isDark"
+
+    private let defaults: UserDefaults
 
     @Published var isDark: Bool {
         didSet {
-            UserDefaults.standard.set(isDark, forKey: Self.defaultsKey)
+            defaults.set(isDark, forKey: Self.defaultsKey)
         }
     }
 
-    init() {
-        if let stored = UserDefaults.standard.object(forKey: Self.defaultsKey) as? Bool {
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        PreferencesMigration.migrateKey(
+            legacyKey: Self.legacyDefaultsKey,
+            newKey: Self.defaultsKey,
+            in: defaults,
+            legacySuite: PreferencesMigration.legacyUserDefaultsIfNeeded(for: defaults)
+        )
+
+        if let stored = defaults.object(forKey: Self.defaultsKey) as? Bool {
             isDark = stored
         } else {
             let appearance = NSApplication.shared.effectiveAppearance

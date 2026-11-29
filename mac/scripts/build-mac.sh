@@ -2,12 +2,13 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP_BASENAME="Easy IP-Switch"
+APP_BASENAME="AV IP-Switch"
+ARTIFACT_SLUG="av-ip-switch"
 EXECUTABLE="EasyIPSwitch"
 MIN_MACOS="12.0"
 BUILD_DIR="$ROOT/build"
 DIST_DIR="$ROOT/dist"
-VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$ROOT/Info.plist" 2>/dev/null || echo '1.1.1')"
+VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$ROOT/Info.plist" 2>/dev/null || echo '1.4')"
 APP_NAME="$APP_BASENAME v$VERSION"
 
 UNIVERSAL=0
@@ -50,6 +51,7 @@ mkdir -p "$BUILD_DIR" "$DIST_DIR"
 build_arch() {
     local arch="$1"
     local label="$2"
+    local slug="$3"
     local output="$BUILD_DIR/$arch/$EXECUTABLE"
 
     echo ""
@@ -72,12 +74,13 @@ build_arch() {
         -o "$output"
 
     file "$output"
-    assemble_app "$output" "$label"
+    assemble_app "$output" "$label" "$slug"
 }
 
 assemble_app() {
     local binary="$1"
     local label="$2"
+    local slug="$3"
     local app="$DIST_DIR/$APP_NAME ($label).app"
 
     rm -rf "$app"
@@ -107,7 +110,7 @@ assemble_app() {
     /usr/bin/codesign --force --deep --sign - "$app" >/dev/null
     /usr/bin/codesign --verify --deep --strict "$app"
 
-    local zip="$DIST_DIR/$APP_NAME ($label).zip"
+    local zip="$DIST_DIR/${ARTIFACT_SLUG}-${VERSION}-macos-${slug}.zip"
     rm -f "$zip"
     /usr/bin/ditto -c -k --sequesterRsrc --keepParent "$app" "$zip"
 
@@ -116,7 +119,7 @@ assemble_app() {
     echo "   $app ($size)"
     echo "   $zip"
 
-    make_dmg "$label"
+    make_dmg "$label" "$slug"
 }
 
 # Builds a drag-and-drop installer: the application and a shortcut to
@@ -124,25 +127,27 @@ assemble_app() {
 # because HFS+ limits it to 27 characters.
 make_dmg() {
     local label="$1"
+    local slug="$2"
     local app="$DIST_DIR/$APP_NAME ($label).app"
-    local dmg="$DIST_DIR/$APP_NAME ($label).dmg"
-    local staging="$BUILD_DIR/dmg/$label"
+    local dmg="$DIST_DIR/${ARTIFACT_SLUG}-${VERSION}-macos-${slug}.dmg"
+    local dmgAppName="$APP_BASENAME.app"
+    local staging="$BUILD_DIR/dmg/$slug"
 
     rm -rf "$staging"
     mkdir -p "$staging"
-    /usr/bin/ditto "$app" "$staging/$(basename "$app")"
+    /usr/bin/ditto "$app" "$staging/$dmgAppName"
     ln -s /Applications "$staging/Applications"
 
     # A Desktop alias cannot be shipped statically: each macOS account has a
     # different home folder. This small helper copies the app to /Applications
     # and creates the Desktop shortcut for the current user.
-    local script="$BUILD_DIR/dmg/$label.applescript"
+    local script="$BUILD_DIR/dmg/$slug.applescript"
     cat > "$script" <<EOF
 on run
     set helperFolder to do shell script "dirname " & quoted form of (POSIX path of (path to me))
-    set sourceApp to helperFolder & "/" & "$(basename "$app")"
-    set targetApp to "/Applications/Easy IP-Switch.app"
-    set desktopLink to (POSIX path of (path to desktop folder)) & "Easy IP-Switch"
+    set sourceApp to helperFolder & "/" & "$dmgAppName"
+    set targetApp to "/Applications/$dmgAppName"
+    set desktopLink to (POSIX path of (path to desktop folder)) & "$APP_BASENAME"
 
     try
         do shell script "test -w /Applications"
@@ -153,12 +158,12 @@ on run
 
     do shell script "ln -sfn " & quoted form of targetApp & " " & quoted form of desktopLink
 
-    display dialog "Easy IP-Switch est installé dans le dossier Applications." & return & return & "Un raccourci a été créé sur le Bureau." buttons {"OK"} default button "OK" with title "Easy IP-Switch"
+    display dialog "$APP_BASENAME est installé dans le dossier Applications." & return & return & "Un raccourci a été créé sur le Bureau." buttons {"OK"} default button "OK" with title "$APP_BASENAME"
 end run
 EOF
 
     local installer="$staging/Installer sur le Bureau.app"
-    local compileLog="$BUILD_DIR/dmg/$label.osacompile.log"
+    local compileLog="$BUILD_DIR/dmg/$slug.osacompile.log"
     if ! /usr/bin/osacompile -o "$installer" "$script" >/dev/null 2>"$compileLog"; then
         cat "$compileLog" >&2
         exit 1
@@ -171,15 +176,16 @@ EOF
 $APP_NAME ($label)
 
 Installation
-1. Glissez « $(basename "$app") » dans le dossier Applications.
+1. Glissez « $dmgAppName » dans le dossier Applications.
 2. Éjectez le volume « $APP_BASENAME $VERSION ».
 3. Lancez l'application depuis le dossier Applications.
 
 Raccourci Bureau
-Double-cliquez sur « Installer sur le Bureau » : l'application est copiée
-dans Applications et un raccourci est créé sur le Bureau de la session
-ouverte. Le raccourci est recréé pour chaque compte utilisateur, ce qu'un
-lien fixe dans le DMG ne peut pas faire.
+Vous pouvez aussi cliquer sur « Créer un raccourci » directement dans l'application,
+ou double-cliquer sur « Installer sur le Bureau » : l'application est copiée dans
+/Applications/$dmgAppName et un raccourci est créé sur le Bureau de la session
+ouverte. Le raccourci est recréé pour chaque compte utilisateur, ce qu'un lien
+fixe dans le DMG ne peut pas faire.
 
 Si macOS refuse l'ouverture (application téléchargée) :
 clic droit sur l'application, puis « Ouvrir ».
@@ -204,8 +210,8 @@ EOF
     echo "   $dmg ($size)"
 }
 
-build_arch "x86_64" "Intel"
-build_arch "arm64" "Apple Silicon"
+build_arch "x86_64" "Intel" "intel"
+build_arch "arm64" "Apple Silicon" "apple-silicon"
 
 if [ "$UNIVERSAL" -eq 1 ]; then
     echo ""
@@ -216,9 +222,15 @@ if [ "$UNIVERSAL" -eq 1 ]; then
         "$BUILD_DIR/arm64/$EXECUTABLE" \
         -output "$BUILD_DIR/universal/$EXECUTABLE"
     /usr/bin/lipo -info "$BUILD_DIR/universal/$EXECUTABLE"
-    assemble_app "$BUILD_DIR/universal/$EXECUTABLE" "Universelle"
+    assemble_app "$BUILD_DIR/universal/$EXECUTABLE" "Universelle" "universal"
 fi
+
+(
+    cd "$DIST_DIR"
+    /usr/bin/shasum -a 256 "${ARTIFACT_SLUG}-${VERSION}-macos-"*.dmg "${ARTIFACT_SLUG}-${VERSION}-macos-"*.zip > "$DIST_DIR/SHA256SUMS.txt"
+)
 
 echo ""
 echo "Termine."
 echo "Les applications sont dans : $DIST_DIR"
+echo "Empreintes SHA-256 : $DIST_DIR/SHA256SUMS.txt"

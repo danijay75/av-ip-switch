@@ -61,10 +61,12 @@ struct LocalizationTests {
             "Passerelle",
             "Carte active",
             "Tester une adresse IP sur le réseau",
-            "Quitter Easy IP-Switch ?",
-            "Soutenir Easy IP-Switch",
+            "Quitter AV IP-Switch ?",
+            "Soutenir AV IP-Switch",
             "Faire un don",
-            "Réglages Réseau"
+            "Réglages Réseau",
+            "Créer un raccourci",
+            "Copie AV IP-Switch dans /Applications et crée un raccourci sur le Bureau."
         ]
 
         for language in [AppLanguage.english, .german, .spanish] {
@@ -72,6 +74,28 @@ struct LocalizationTests {
                 #expect(L.t(key, language: language) != key, "Missing \(language.rawValue) translation for \(key)")
             }
         }
+    }
+
+    @Test("Migration de la langue et du thème depuis EasyIPSwitch")
+    func migratesLegacyLanguageAndThemePreferences() throws {
+        let (defaults, name) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: name) }
+
+        defaults.set("es", forKey: LanguageStore.legacyDefaultsKey)
+        defaults.set(true, forKey: ThemeState.legacyDefaultsKey)
+
+        let languageStore = LanguageStore(defaults: defaults, applyGlobally: false)
+        let themeState = ThemeState(defaults: defaults)
+
+        #expect(languageStore.current == .spanish)
+        #expect(defaults.string(forKey: LanguageStore.defaultsKey) == "es")
+        #expect(themeState.isDark == true)
+        #expect(defaults.object(forKey: ThemeState.defaultsKey) as? Bool == true)
+
+        // An existing new key must not be overwritten by the legacy value.
+        defaults.set("de", forKey: LanguageStore.legacyDefaultsKey)
+        let secondStore = LanguageStore(defaults: defaults, applyGlobally: false)
+        #expect(secondStore.current == .spanish)
     }
 
     @Test("Formatage avec arguments et locale")

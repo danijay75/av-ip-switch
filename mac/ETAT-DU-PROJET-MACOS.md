@@ -1,12 +1,11 @@
-# Easy IP-Switch — état du projet et passation vers macOS
+# AV IP-Switch — état du projet et passation macOS
 
-**Dernière mise à jour :** 11 novembre 2026  
-**Version macOS actuelle :** 1.1.3 — release **v1.1.3-macos**  
-**Version Windows actuelle :** 1.1.3 — release **v1.1.3**  
-**Projet local Windows :** `P:\Projets IA\Easy IPSwitch`  
-**Dépôt GitHub public :** <https://github.com/danijay75/easy-ip-switch> (licence MIT)  
+**Dernière mise à jour :** 29 novembre 2026  
+**Version macOS actuelle :** 1.4 (compilée, testée et empaquetée localement ; release GitHub `v1.4-macos` à publier après vérification visuelle)  
+**Version Windows actuelle :** 1.4 — release **`v1.4`** publiée  
+**Dépôt GitHub public :** <https://github.com/danijay75/av-ip-switch> (licence MIT)  
 **Cible macOS :** macOS 12 (Monterey) ou plus récent, Intel x86_64 et Apple Silicon arm64  
-**Statut général :** Windows **1.1.3** est publié sur GitHub ; macOS **1.1.3** compile, se signe et se lance avec les quatre langues, le sélecteur de drapeaux, l’acceptation des conditions d’utilisation et du RGPD, le QR code de don et la fenêtre de fermeture. **Les releases `v1.1.3` (Windows) et `v1.1.3-macos` (macOS) sont publiées.** Voir la section 23.
+**Statut général :** Windows **1.4** est publié sur GitHub et en ligne sur `angelivisions.com` ; macOS **1.4** (`AV IP-Switch`, `com.angelivisions.avipswitch`) compile en Intel/Apple Silicon/Universel, passe les **56 tests** Swift Testing (7 suites) et produit les 3 DMG/ZIP vérifiés (`hdiutil verify` + `codesign --verify`). Voir la **section 24**.
 
 ---
 
@@ -34,21 +33,18 @@ Le projet n'est pas un dépôt Git. Il vit sur pCloud, qui peut produire des fic
 
 | Élément | État |
 |---|---|
-| Application Windows v1.1.2 | Terminée et publiée sur GitHub |
-| Binaire Windows livré | `dist\easy ip-switch v1.1.3.exe` — 282 624 octets, version `1.1.3.0` |
-| Release Windows | GitHub `v1.1.3` avec l’exécutable et son SHA-256 |
-| Source macOS SwiftUI | 24 fichiers Swift (4 079 lignes) et 6 fichiers de tests (703 lignes) |
+| Application Windows v1.4 | Publiée sur GitHub (`v1.4`, 461 assertions, `av-ip-switch-1.4-windows.exe/.zip`) |
+| Source macOS SwiftUI | 26 fichiers Swift d'application et 7 fichiers de tests |
 | Projet Swift Package | Présent : `mac/Package.swift`, cible de tests incluse |
-| Script de build macOS | Présent : `mac/scripts/build-mac.sh`, version lue dans `Info.plist`, DMG inclus |
-| Info.plist | Valide, version `1.1.3`, minimum macOS `12.0` |
-| Vérifications statiques | Réussies (voir section 7) |
+| Script de build macOS | Mis à jour : `mac/scripts/build-mac.sh` génère `av-ip-switch-1.4-macos-*.dmg/.zip` et `SHA256SUMS.txt` |
+| Info.plist | Valide, `AV IP-Switch`, version `1.4`, `com.angelivisions.avipswitch`, minimum macOS `12.0`, `NSDesktopFolderUsageDescription` |
 | Compilation Swift réelle | **Réussie** sur macOS 26.6.2 (Apple Silicon), Swift 6.3.3 |
-| Applications `.app` Intel / Apple Silicon | **Produites** en local, plus la version universelle ; zips et DMG dans `mac/dist` |
-| Tests automatisés | **48 tests** Swift Testing réussis |
-| Interface macOS | **Quatre langues**, sélecteur de drapeaux et conditions d’utilisation/RGPD, release `v1.1.3-macos` publiée |
-| Prochaine action | Les deux releases 1.1.3 sont publiées ; prochaine étape éventuelle : validation sur Mac Intel physique, écritures réseau réelles et notarisation |
+| Applications `.app` Intel / Apple Silicon / Universelle | **Produites** dans `/tmp/av-ip-switch-mac-build/dist/` ; DMG, ZIP et `SHA256SUMS.txt` v1.4 livrés dans `mac/dist/` |
+| Tests automatisés | **56 tests** Swift Testing dans **7 suites** réussis |
+| Interface macOS v1.4 | Renommage `AV IP-Switch`, lien pied de page localisé `www.angelivisions.com/[lang]/av-ip-switch`, migration `UserDefaults`, bouton **Créer un raccourci** (`/Applications` + alias Finder Bureau) |
+| Prochaine action | Vérification visuelle de la v1.4 dans `/tmp/av-ip-switch-mac-build/dist/AV IP-Switch v1.4 (Universelle).app`, commit/push sur `main`, publication release `v1.4-macos` et mise à jour de `danijay75/angelivisions` |
 
-**Conclusion :** Windows 1.1.3 et macOS 1.1.3 sont publiés. Les langues, le sélecteur de drapeaux, les conditions d’utilisation et le RGPD, le QR de don et les DMG macOS sont en place.
+**Conclusion :** Windows 1.4 est publié ; macOS 1.4 est implémenté, compilé, testé (56 tests / 7 suites) et empaqueté (Intel, Apple Silicon, Universelle) avec empreintes SHA-256 vérifiées. Voir la **section 24** pour le détail complet.
 
 ---
 
@@ -1704,3 +1700,78 @@ refactoring multilingue du dépôt : il faut récupérer `main` avant de déploy
 
 Aucune action supplémentaire n'est nécessaire côté application Windows : la
 release `v1.1.3` et l'exécutable sont déjà publiés.
+
+---
+
+## 24. Passe du 29 novembre 2026 — AV IP-Switch v1.4, migration des préférences et raccourci Bureau
+
+Cette section remplace la section 23 comme état courant.
+
+### 24.1 Résultat
+
+| Élément | État |
+|---|---|
+| Version macOS | **1.4** (`AV IP-Switch`, bundle ID `com.angelivisions.avipswitch`) |
+| Version Windows | **1.4** (release GitHub [`v1.4`](https://github.com/danijay75/av-ip-switch/releases/tag/v1.4) déjà publiée) |
+| Renommage complet | `Info.plist`, `AppInfo.swift`, `EasyIPSwitchApp.swift`, `QuitDialog.swift`, `TermsView.swift`, `TermsContent.swift`, `NetworkReader.swift`, `LocalizationCatalog.swift`, `LocalizationExtras.swift`, `build-mac.sh` |
+| Lien pied de page localisé | `AppInfo.websiteURL(for: language.current)` → `https://www.angelivisions.com/[fr\|en\|de\|es]/av-ip-switch` |
+| Migration `UserDefaults` | `PreferencesMigration.swift` migre sans perte `EasyIPSwitch.termsAccepted`, `EasyIPSwitch.isDark` et `EasyIPSwitch.language` (y compris depuis l'ancien domaine `com.angelivisions.easyipswitch`) vers `AVIPSwitch.*` |
+| Bouton **Créer un raccourci** | Placé à gauche de **Réglages Réseau** dans `TabBarView` ; copie `/Applications/AV IP-Switch.app` via `ditto` (avec repli `osascript` admin), crée un alias Finder natif `~/Desktop/AV IP-Switch`, disparaît automatiquement si copie `1.4` + alias valide déjà en place |
+| Protection TCC & *fail-open* | `isInstalled()` inspecte d'abord `/Applications/AV IP-Switch.app` sans toucher `~/Desktop` si absent/obsolète ; toute erreur Desktop/TCC laisse le bouton affiché (`showShortcutButton = true`) ; aucun écrasement de fichier/dossier/alias tiers |
+| Tests automatisés | **56 tests** Swift Testing dans **7 suites**, tous réussis (`0,174 s`) |
+| Compilation & DMG | Intel (`x86_64`), Apple Silicon (`arm64`), Universelle (`x86_64 + arm64`) — `codesign --verify --deep --strict` et `hdiutil verify` valides |
+| Release GitHub & site web | **À publier** après vérification visuelle manuelle sur Mac (`v1.4-macos` + mise à jour `macVersion: "1.4"` sur `danijay75/angelivisions`) |
+
+### 24.2 Fichiers ajoutés ou modifiés
+
+Ajouts :
+
+```text
+mac/Sources/EasyIPSwitch/PreferencesMigration.swift
+mac/Sources/EasyIPSwitch/AppShortcutInstaller.swift
+mac/Tests/EasyIPSwitchTests/AppShortcutInstallerTests.swift
+```
+
+Modifications principales :
+
+- `mac/Info.plist` : `CFBundleDisplayName` / `CFBundleName` → `AV IP-Switch`, `CFBundleIdentifier` → `com.angelivisions.avipswitch`, versions `1.4`, `NSLocalNetworkUsageDescription` mise à jour et ajout de `NSDesktopFolderUsageDescription`.
+- `mac/Sources/EasyIPSwitch/AppInfo.swift` : `productName = "AV IP-Switch"`, `version = "1.4"`, `websiteURL` et `websiteURL(for:)`.
+- `mac/Sources/EasyIPSwitch/EasyIPSwitchApp.swift` : appel à `PreferencesMigration.migrateStandardIfNeeded()` au démarrage et chaînes de fermeture mises à jour vers `AV IP-Switch`.
+- `mac/Sources/EasyIPSwitch/TermsConsent.swift`, `AppTheme.swift`, `Localization.swift` : bascule des clés `UserDefaults` vers `AVIPSwitch.*` avec migration one-shot au chargement.
+- `mac/Sources/EasyIPSwitch/AppModel.swift` & `Views/ContentView.swift` : état `showShortcutButton` / `shortcutBusy`, rafraîchissement au démarrage et sur `NSApplication.didBecomeActiveNotification`, bouton **Créer un raccourci** à gauche de **Réglages Réseau**, lien pied de page `AppInfo.websiteURL(for: language.current)`.
+- `mac/LocalizationCatalog.swift`, `LocalizationExtras.swift`, `QuitDialog.swift`, `TermsView.swift`, `TermsContent.swift`, `NetworkReader.swift` : renommage `AV IP-Switch` et traductions FR/EN/DE/ES de toutes les chaînes du raccourci.
+- `mac/scripts/build-mac.sh` : `APP_BASENAME="AV IP-Switch"`, version fallback `1.4`, archives normalisées `av-ip-switch-1.4-macos-{intel,apple-silicon,universal}.{dmg,zip}`, copie de `AV IP-Switch.app` dans le DMG, mise à jour de l'AppleScript et de `Lisez-moi.txt`, génération de `SHA256SUMS.txt`.
+- `mac/Tests/EasyIPSwitchTests/AppInfoTests.swift`, `TermsConsentTests.swift`, `LocalizationTests.swift` : mise à jour `AV IP-Switch v1.4`, test des URLs localisées et tests de migration `UserDefaults`.
+
+### 24.3 Vérifications exécutées
+
+```text
+bash mac/scripts/test.sh --scratch-path /tmp/av-ip-switch-swiftpm
+✔ Test run with 56 tests in 7 suites passed after 0.174 seconds.
+```
+
+- Build universel exécuté sur copie locale (`/tmp/av-ip-switch-mac-build/scripts/build-mac.sh --universal`) sur macOS 26.6.2 (arm64), Swift 6.3.3.
+- `file` : `Mach-O 64-bit executable x86_64` (Intel) et `Mach-O 64-bit executable arm64` (Apple Silicon).
+- `lipo -info` : `Architectures in the fat file: ... are: x86_64 arm64`.
+- `codesign --verify --deep --strict --verbose=2` : `valid on disk` et `satisfies its Designated Requirement` sur les trois `.app`.
+- `plutil -p` sur `Info.plist` du bundle Universel : `AV IP-Switch`, `1.4`, `com.angelivisions.avipswitch`, `NSDesktopFolderUsageDescription` confirmés.
+- `hdiutil verify` : `VALID` sur `av-ip-switch-1.4-macos-intel.dmg`, `av-ip-switch-1.4-macos-apple-silicon.dmg` et `av-ip-switch-1.4-macos-universal.dmg`.
+- Montage en lecture seule de `av-ip-switch-1.4-macos-universal.dmg` : contient `AV IP-Switch.app`, `Applications -> /Applications`, `Installer sur le Bureau.app` et `Lisez-moi.txt`.
+
+### 24.4 Artefacts et SHA-256 (`mac/dist/SHA256SUMS.txt`)
+
+| Fichier | Taille (octets) | SHA-256 |
+|---|---|---|
+| `av-ip-switch-1.4-macos-apple-silicon.dmg` | 1 307 003 | `da1b78c3fc30cca4af03142388329fad5046ce903538267d548efe1b627fc589` |
+| `av-ip-switch-1.4-macos-intel.dmg` | 1 343 508 | `580826797ae25b222885d73e00e1343923995714dec92ec2f115edf041716278` |
+| `av-ip-switch-1.4-macos-universal.dmg` | 1 902 179 | `272b5acc6f25a4ac5cbf4127ebe3279513766334fa53e05c06cd7b3fa3edf804` |
+| `av-ip-switch-1.4-macos-apple-silicon.zip` | 838 567 | `7daec5c0bc44dbec4b3d2cfb425497330d1733c82294380bc15bed203d066315` |
+| `av-ip-switch-1.4-macos-intel.zip` | 866 609 | `d77ea4894513475509806999d695792966e8ea96067f38b72a2001a9cec35aa6` |
+| `av-ip-switch-1.4-macos-universal.zip` | 1 342 934 | `c1bc454726547bb3f60a0b875c417d4422aa9c2a8a0e2e871c18943017fda975` |
+
+### 24.5 Suite à effectuer avant publication finale
+
+1. Vérifier visuellement `/tmp/av-ip-switch-mac-build/dist/AV IP-Switch v1.4 (Universelle).app` (titre/version `AV IP-Switch v1.4`, bouton **Créer un raccourci** → `/Applications/AV IP-Switch.app` + alias Bureau `~/Desktop/AV IP-Switch` + message de statut + disparition du bouton, lien pied de page `https://www.angelivisions.com/[lang]/av-ip-switch`).
+2. Commiter et pousser les modifications `mac/` sur `https://github.com/danijay75/av-ip-switch.git` (`main`).
+3. Publier la release GitHub **`v1.4-macos`** (avec les DMG/ZIP et `SHA256SUMS.txt` de `mac/dist/`).
+4. Mettre à jour le site `danijay75/angelivisions` (`public/downloads/av-ip-switch/`, `SHA256SUMS.txt`, `macVersion: "1.4"` dans `app/av-ip-switch-page/release.json`), puis redéployer depuis Windows avec `.\.agent\deploy.ps1`.

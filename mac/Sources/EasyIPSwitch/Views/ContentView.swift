@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import Foundation
 import Combine
@@ -41,6 +42,9 @@ struct ContentView: View {
         }
         .onChange(of: language.current) { _ in
             model.languageChanged()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            Task { await model.refreshShortcutStatus() }
         }
     }
 }
@@ -127,10 +131,24 @@ struct TabBarView: View {
             tab(language.t("Cartes réseau"), tab: .cards)
             tab(language.t("Test de ping"), tab: .ping)
             Spacer()
-            FlatButton(language.t("Réglages Réseau"), icon: "network", kind: .secondary) {
-                SystemSettings.openNetwork()
+            HStack(spacing: 10) {
+                if model.showShortcutButton {
+                    FlatButton(
+                        language.t("Créer un raccourci"),
+                        icon: "arrow.up.forward.app",
+                        kind: .secondary,
+                        enabled: !model.shortcutBusy
+                    ) {
+                        Task { await model.createShortcut() }
+                    }
+                    .help(language.t("Copie AV IP-Switch dans /Applications et crée un raccourci sur le Bureau."))
+                }
+
+                FlatButton(language.t("Réglages Réseau"), icon: "network", kind: .secondary) {
+                    SystemSettings.openNetwork()
+                }
+                .help(language.t("Ouvrir les Réglages Réseau de macOS"))
             }
-            .help(language.t("Ouvrir les Réglages Réseau de macOS"))
         }
         .padding(.horizontal, 28)
         .frame(maxWidth: .infinity)
@@ -280,7 +298,7 @@ struct FooterView: View {
 
                 Spacer(minLength: 8)
 
-                Link("angelivisions.com", destination: AppInfo.websiteURL)
+                Link("angelivisions.com", destination: AppInfo.websiteURL(for: language.current))
                     .font(.system(size: 11.5))
                     .foregroundColor(theme.palette.textMuted)
 

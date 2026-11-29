@@ -1,54 +1,51 @@
-# Plan d'action macOS — Easy IP-Switch v1.1.3
+# Plan d'action macOS — AV IP-Switch v1.4
 
-**Date :** 2 novembre 2026
+**Date :** 29 novembre 2026
 **Machine de validation :** Mac Apple Silicon, macOS 26.6.2 (25G83), Swift 6.3.3, Xcode Command Line Tools
-**Objectif :** terminer la validation des builds Intel et Apple Silicon, puis préparer la distribution.
+**Objectif :** valider visuellement la v1.4 (renommage AV IP-Switch, lien pied de page localisé, bouton « Créer un raccourci », migration des préférences) et les tests réseau réels, puis publier la release macOS `v1.4` et mettre à jour le site web.
 
 ---
 
-## 1. Ce qui est déjà fait sur ce Mac
+## 1. Ce qui est déjà fait sur ce Mac (v1.4)
 
 | Étape | État | Détail |
 |---|---|---|
-| Outils macOS vérifiés | ✅ | `swiftc` 6.3.3, SDK macOS, `codesign`, Rosetta 2 |
-| Erreur de compilation corrigée | ✅ | `NetworkReader.swift` : `kSCProp…` → `kSCValNetIPv4ConfigMethod…` |
-| Build Intel x86_64 | ✅ | `Mach-O 64-bit executable x86_64` |
-| Build Apple Silicon arm64 | ✅ | `Mach-O 64-bit executable arm64` |
-| Build universel | ✅ | `x86_64 + arm64` via `lipo` |
-| Signature ad-hoc | ✅ | `codesign --verify --deep --strict` valide sur les 3 bundles |
-| `Info.plist` | ✅ | Version `1.1.3`, minimum macOS `12.0`, bundle ID correct |
-| Lancement Apple Silicon | ✅ | Application lancée, fenêtre 1120 × 836 détectée |
-| Lancement Intel | ✅ | Lancée via Rosetta 2 sur Apple Silicon |
-| Lecture réseau | ✅ | 6 services lus, dont Wi-Fi `en0` et USB Ethernet `en7` |
-| Swift Package Manager | ✅ | `swift build -c release` réussi |
-| Tests automatisés | ✅ | 34 tests Swift Testing, 4 suites, tous réussis |
-| Zip extrait et relancé | ✅ | Extraction locale, signature valide, fenêtre 1120 × 836 |
-| Ping réseau | ✅ | 3/3 paquets vers la passerelle, 1,393 ms de moyenne |
+| Synchronisation Git | ✅ | Dépôt `danijay75/av-ip-switch` sur `main` (`ed81257`) |
+| Renommage & version `1.4` | ✅ | `Info.plist` (`AV IP-Switch`, `1.4`, `com.angelivisions.avipswitch`, `NSDesktopFolderUsageDescription`), `AppInfo.swift`, UI & traductions FR/EN/DE/ES |
+| Migration `UserDefaults` | ✅ | `PreferencesMigration.swift` : `EasyIPSwitch.*` (`termsAccepted`, `isDark`, `language`) et ancien domaine → `AVIPSwitch.*` |
+| Lien pied de page localisé | ✅ | `AppInfo.websiteURL(for:)` → `https://www.angelivisions.com/[lang]/av-ip-switch` |
+| Fonction « Créer un raccourci » | ✅ | `AppShortcutInstaller.swift` : copie `/Applications/AV IP-Switch.app` via `ditto` (+ repli `osascript` admin), alias Finder natif `~/Desktop/AV IP-Switch`, règle TCC sans toucher au Bureau si absent, *fail-open*, masquage automatique |
+| Build Intel x86_64 | ✅ | `Mach-O 64-bit executable x86_64`, `av-ip-switch-1.4-macos-intel.dmg` (1 343 508 o) |
+| Build Apple Silicon arm64 | ✅ | `Mach-O 64-bit executable arm64`, `av-ip-switch-1.4-macos-apple-silicon.dmg` (1 307 003 o) |
+| Build universel | ✅ | `x86_64 + arm64` via `lipo`, `av-ip-switch-1.4-macos-universal.dmg` (1 902 179 o) |
+| Signature ad-hoc | ✅ | `codesign --verify --deep --strict` valide sur les 3 `.app` |
+| Vérification DMG (`hdiutil verify`) | ✅ | Valide sur les 3 `.dmg` ; montage universel vérifié (`AV IP-Switch.app`, `Applications`, `Installer sur le Bureau.app`, `Lisez-moi.txt`) |
+| Tests automatisés | ✅ | **56 tests** Swift Testing dans **7 suites**, tous réussis (`bash mac/scripts/test.sh --scratch-path /tmp/av-ip-switch-swiftpm`) |
 
-Les `.zip` et les `.dmg` sont livrés dans `mac/dist/`. Les `.app` restent dans la
-copie locale pour éviter de synchroniser des bundles signés via pCloud :
+Les `.dmg`, les `.zip` et `SHA256SUMS.txt` v1.4 sont livrés dans `mac/dist/` (les archives historiques `Easy IP-Switch v1.1.*` sont conservées). Les `.app` et fichiers intermédiaires restent dans `/tmp/av-ip-switch-mac-build/dist/` pour éviter de synchroniser des bundles signés via pCloud :
 
 ```text
 mac/dist/
-├── Easy IP-Switch v1.1.3 (Apple Silicon).dmg
-├── Easy IP-Switch v1.1.3 (Apple Silicon).zip
-├── Easy IP-Switch v1.1.3 (Intel).dmg
-├── Easy IP-Switch v1.1.3 (Intel).zip
-├── Easy IP-Switch v1.1.3 (Universelle).dmg
-└── Easy IP-Switch v1.1.3 (Universelle).zip
+├── SHA256SUMS.txt
+├── av-ip-switch-1.4-macos-apple-silicon.dmg
+├── av-ip-switch-1.4-macos-apple-silicon.zip
+├── av-ip-switch-1.4-macos-intel.dmg
+├── av-ip-switch-1.4-macos-intel.zip
+├── av-ip-switch-1.4-macos-universal.dmg
+└── av-ip-switch-1.4-macos-universal.zip
 
-~/EasyIPSwitch-mac-build/dist/
-├── Easy IP-Switch v1.1.3 (Apple Silicon).app
-├── Easy IP-Switch v1.1.3 (Intel).app
-└── Easy IP-Switch v1.1.3 (Universelle).app
+/tmp/av-ip-switch-mac-build/dist/
+├── AV IP-Switch v1.4 (Apple Silicon).app
+├── AV IP-Switch v1.4 (Intel).app
+└── AV IP-Switch v1.4 (Universelle).app
 ```
 
-Chaque DMG contient l'application, un raccourci vers **Applications** et le
-helper **Installer sur le Bureau.app** (copie dans `/Applications` et crée un
-raccourci sur le Bureau du compte connecté).
+Chaque DMG contient `AV IP-Switch.app`, un raccourci vers **Applications** et le
+helper **Installer sur le Bureau.app** (copie dans `/Applications/AV IP-Switch.app`
+et crée un raccourci sur le Bureau du compte connecté).
 
-> Le projet source reste sur pCloud. La compilation a été faite sur une copie locale,
-> conformément à la procédure de passation.
+> Le projet source reste sur pCloud. La compilation a été faite sur une copie locale
+> (`/tmp/av-ip-switch-mac-build`), conformément à la procédure de passation.
 
 ---
 
@@ -58,22 +55,19 @@ raccourci sur le Bureau du compte connecté).
 
 | ID | Action | Commande / méthode | État |
 |---|---|---|---|
-| A1 | Choisir l'emplacement de livraison des artefacts | `.zip` copiés dans `mac/dist/`, `.app` gardés en local | ✅ |
-| A2 | Revalider les bundles | `file`, `lipo -info`, `codesign --verify --deep --strict`, `plutil -p` | ✅ |
-| A3 | Lancer l'app Apple Silicon | `open "dist/Easy IP-Switch v1.1.3 (Apple Silicon).app"` | ✅ |
-| A4 | Vérifier l'en-tête et le titre | **Easy IP-Switch v1.1.3**, sous-titre français | ⏳ visuel |
+| A1 | Livraison des artefacts v1.4 | `.dmg`, `.zip` et `SHA256SUMS.txt` copiés dans `mac/dist/`, `.app` gardés en local (`/tmp/av-ip-switch-mac-build/dist/`) | ✅ |
+| A2 | Revalider les bundles | `file`, `lipo -info`, `codesign --verify --deep --strict`, `plutil -p`, `hdiutil verify` | ✅ |
+| A3 | Lancer l'app v1.4 | `open "/tmp/av-ip-switch-mac-build/dist/AV IP-Switch v1.4 (Universelle).app"` | ⏳ visuel |
+| A4 | Vérifier l'en-tête et le titre | **AV IP-Switch v1.4**, sous-titre localisé | ⏳ visuel |
+| A4b | Tester **Créer un raccourci** | Bouton à gauche de **Réglages Réseau**, copie `/Applications/AV IP-Switch.app`, alias `~/Desktop/AV IP-Switch`, message barre de statut, disparition automatique du bouton | ⏳ visuel |
 | A5 | Vérifier les cartes | Wi-Fi/Ethernet, adresse actuelle, « Wi-Fi — en0 » | ⏳ visuel |
 | A6 | Tester le ping depuis l'onglet | Adresse de la passerelle, autorisation Réseau local si demandée | ⏳ visuel |
-| A7 | Tester le thème clair/sombre | Bascule + relance de l'app | ⏳ visuel |
-| A8 | Tester les liens du pied de page | Site et don dans le navigateur | ⏳ visuel |
+| A7 | Tester le thème clair/sombre & migration | Bascule + relance ; conservation des préférences `EasyIPSwitch.*` | ⏳ visuel |
+| A8 | Tester les liens du pied de page | `https://www.angelivisions.com/[lang]/av-ip-switch` (selon langue active) et don dans le navigateur | ⏳ visuel |
 | A9 | Tester **Réglages Réseau** | Ouvre Réglages Système → Réseau | ⏳ visuel |
-| A10 | Tester la confirmation de fermeture | Vérifier le QR code de don, le lien et les 3 choix | ⏳ visuel |
-| A10a | Premier lancement sans accord | Fenêtre **Conditions d'utilisation et RGPD**, texte complet | ✅ |
-| A10b | Accepter les conditions | Entrée ou **J'accepte** : fenêtre principale et accord mémorisé | ✅ |
-| A10c | Refuser les conditions | Échap, **Je refuse** ou fermeture : application quittée, accord non mémorisé | ✅ |
-| A10d | Relancer après acceptation | La fenêtre des conditions ne réapparaît pas | ✅ |
-| A10e | Changer de langue dans la fenêtre | FR/EN/DE/ES, textes et boutons traduits, sans redémarrage | ✅ |
-| A11 | Ajouter des tests Swift | **48 tests**, 6 suites : `IPv4`, `AdapterCardModel`, `PingRunner`, `AppInfo`, localisation, consentement | ✅ |
+| A10 | Tester la confirmation de fermeture | Titre « Quitter AV IP-Switch ? », QR code, lien « Soutenir AV IP-Switch » et 3 choix | ⏳ visuel |
+| A10a | Premier lancement sans accord | Fenêtre **Conditions d'utilisation et RGPD** (texte AV IP-Switch) | ⏳ visuel |
+| A11 | Tests Swift complets | **56 tests**, **7 suites** : `IPv4`, `AdapterCardModel`, `PingRunner`, `AppInfo`, `Localization`, `TermsConsent`, `AppShortcutInstaller` | ✅ |
 | A12 | Tester un zip après extraction | Extraction locale, signature valide, lancement OK | ✅ |
 | A13 | Documenter les résultats | `ETAT-DU-PROJET-MACOS.md`, `README.md`, ce plan | ✅ |
 
@@ -155,12 +149,12 @@ affiche lui-même la boîte de dialogue.
 
 | ID | Action | Détail | État |
 |---|---|---|---|
-| C1 | Créer un DMG par architecture | DMG HFS+ compressés avec raccourci Applications, générés par `build-mac.sh` | ✅ |
+| C1 | Créer un DMG par architecture | DMG HFS+ compressés avec `AV IP-Switch.app` et raccourci Applications, générés par `build-mac.sh` | ✅ |
 | C2 | Tester la quarantaine | Télécharger le DMG, l'ouvrir, vérifier Gatekeeper | ⏳ |
 | C3 | Signature Developer ID | Compte Apple Developer + certificat | ⏳ optionnel |
 | C4 | Notarisation | `notarytool submit` + `stapler` | ⏳ optionnel |
-| C5 | Régénérer le zip source | Inclure `PLAN-ACTION-MACOS.md`, les tests et les corrections | ✅ |
-| C6 | Vérifier les versions | `1.1.3` dans `Info.plist`, `AppInfo.swift` et les tests | ✅ |
+| C5 | Publier release GitHub & site web | Release `v1.4-macos` + mise à jour `macVersion: "1.4"` sur `danijay75/angelivisions` | ⏳ |
+| C6 | Vérifier les versions | `1.4` et `AV IP-Switch` dans `Info.plist`, `AppInfo.swift` et les tests | ✅ |
 
 Pour un usage local, la signature ad-hoc actuelle suffit. Pour une diffusion publique
 sans avertissement Gatekeeper, il faut un certificat **Developer ID Application** et
@@ -202,21 +196,22 @@ bash scripts/build-mac.sh
 bash scripts/build-mac.sh --universal
 
 # Vérifier les architectures
-file "dist/Easy IP-Switch v1.1.3 (Intel).app/Contents/MacOS/EasyIPSwitch"
-file "dist/Easy IP-Switch v1.1.3 (Apple Silicon).app/Contents/MacOS/EasyIPSwitch"
-lipo -info "dist/Easy IP-Switch v1.1.3 (Universelle).app/Contents/MacOS/EasyIPSwitch"
+file "dist/AV IP-Switch v1.4 (Intel).app/Contents/MacOS/EasyIPSwitch"
+file "dist/AV IP-Switch v1.4 (Apple Silicon).app/Contents/MacOS/EasyIPSwitch"
+lipo -info "dist/AV IP-Switch v1.4 (Universelle).app/Contents/MacOS/EasyIPSwitch"
 
 # Vérifier la signature
-codesign --verify --deep --strict --verbose=2 "dist/Easy IP-Switch v1.1.3 (Apple Silicon).app"
+codesign --verify --deep --strict --verbose=2 "dist/AV IP-Switch v1.4 (Universelle).app"
 
-# Vérifier le bundle
-plutil -p "dist/Easy IP-Switch v1.1.3 (Apple Silicon).app/Contents/Info.plist"
+# Vérifier le bundle et les DMG
+plutil -p "dist/AV IP-Switch v1.4 (Universelle).app/Contents/Info.plist"
+hdiutil verify "dist/av-ip-switch-1.4-macos-universal.dmg"
 
 # Lancer
-open "dist/Easy IP-Switch v1.1.3 (Apple Silicon).app"
+open "dist/AV IP-Switch v1.4 (Universelle).app"
 
-# Tests Swift après ajout de la cible
-swift test
+# Tests Swift
+bash scripts/test.sh --scratch-path /tmp/av-ip-switch-swiftpm
 ```
 
 ---

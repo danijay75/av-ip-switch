@@ -8,13 +8,20 @@ final class AppModel: ObservableObject {
     @Published var statusText = ""
     @Published var statusKind: MessageKind = .none
     @Published var tab: MainTab = .cards
+    @Published var showShortcutButton = true
+    @Published var shortcutBusy = false
 
     /// Bumped when a card draft becomes dirty or clean so the footer status
     /// hint, which is derived from all cards, is refreshed.
     @Published private(set) var draftRevision = 0
 
+    private let shortcutBackend: AppShortcutBackend
     private var refreshInFlight = false
     private var hasLoadedOnce = false
+
+    init(shortcutBackend: AppShortcutBackend = AppShortcutInstaller()) {
+        self.shortcutBackend = shortcutBackend
+    }
 
     var hasPendingChanges: Bool {
         cards.contains { $0.isDirty }
@@ -40,7 +47,40 @@ final class AppModel: ObservableObject {
 
     func start() async {
         guard !hasLoadedOnce else { return }
+        await refreshShortcutStatus()
         await refresh(manual: false)
+    }
+
+    func refreshShortcutStatus() async {
+        let backend = shortcutBackend
+        let installed = await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                continuation.resume(returning: backend.isInstalled())
+            }
+        }
+        showShortcutButton = !installed
+    }
+
+    func createShortcut() async {
+        guard !shortcutBusy else { return }
+        shortcutBusy = true
+        setStatus(L.t("Installation dans /Applications et création du raccourci sur le Bureau…"), .info)
+
+        let backend = shortcutBackend
+        let result = await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                continuation.resume(returning: backend.install())
+            }
+        }
+
+        shortcutBusy = false
+        if result.success {
+            showShortcutButton = false
+            setStatus(result.message, .success)
+        } else {
+            await refreshShortcutStatus()
+            setStatus(result.message, .error)
+        }
     }
 
     func refresh(manual: Bool) async {

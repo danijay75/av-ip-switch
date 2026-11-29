@@ -12,23 +12,23 @@
         <string>es</string>
     </array>
     <key>CFBundleDisplayName</key>
-    <string>Easy IP-Switch</string>
+    <string>AV IP-Switch</string>
     <key>CFBundleExecutable</key>
     <string>EasyIPSwitch</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
-    <string>com.angelivisions.easyipswitch</string>
+    <string>com.angelivisions.avipswitch</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>Easy IP-Switch</string>
+    <string>AV IP-Switch</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.1.3</string>
+    <string>1.4</string>
     <key>CFBundleVersion</key>
-    <string>1.1.3</string>
+    <string>1.4</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
     <key>LSMinimumSystemVersion</key>
@@ -36,7 +36,9 @@
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>Easy IP-Switch teste la connexion des adresses IP de votre réseau local.</string>
+    <string>AV IP-Switch teste la connexion des adresses IP de votre réseau local.</string>
+    <key>NSDesktopFolderUsageDescription</key>
+    <string>AV IP-Switch accède au Bureau pour créer ou vérifier le raccourci vers l'application.</string>
     <key>NSHumanReadableCopyright</key>
     <string>© 2026 Angeli Visions. Tous droits réservés.</string>
     <key>NSPrincipalClass</key>

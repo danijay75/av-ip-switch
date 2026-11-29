@@ -13,7 +13,7 @@ struct TermsView: View {
         VStack(alignment: .leading, spacing: 14) {
             header
 
-            Text(language.t("Veuillez lire et accepter les présentes conditions pour utiliser Easy IP-Switch."))
+            Text(language.t("Veuillez lire et accepter les présentes conditions pour utiliser AV IP-Switch."))
                 .font(.system(size: 12.5))
                 .foregroundColor(palette.textMuted)
                 .fixedSize(horizontal: false, vertical: true)

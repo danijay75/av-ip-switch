@@ -98,7 +98,7 @@ struct QuitDialogView: View {
 
     private var donationPanel: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(language.t("Soutenir Easy IP-Switch"))
+            Text(language.t("Soutenir AV IP-Switch"))
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundColor(palette.text)
 

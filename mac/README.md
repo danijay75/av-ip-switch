@@ -1,25 +1,30 @@
-# Easy IP-Switch pour macOS
+# AV IP-Switch pour macOS
 
-Portage natif SwiftUI de l'application Windows **Easy IP-Switch v1.1**.
-Version macOS : **v1.1.3**. Même interface, mêmes règles de validation,
+Portage natif SwiftUI de l'application Windows **AV IP-Switch v1.4** (anciennement *Easy IP-Switch*).
+Version macOS : **v1.4**. Même interface, mêmes règles de validation,
 adaptées aux services réseau de macOS.
 
-> **État vérifié le 11 novembre 2026** (macOS 26.6.2, Apple Silicon) : compilation
-> Intel, Apple Silicon et universelle réussie ; signature ad-hoc valide ; lancement
-> des versions ARM et Intel (via Rosetta 2) confirmé. Conditions d'utilisation et
-> RGPD testées dans les quatre langues. Les écritures réseau réelles restent à
-> valider sur une interface de test. Voir `PLAN-ACTION-MACOS.md`.
+> **État vérifié le 29 novembre 2026** (macOS 26.6.2, Apple Silicon, Swift 6.3.3) :
+> renommage complet en **AV IP-Switch v1.4**, migration sans perte des préférences
+> `EasyIPSwitch.*` → `AVIPSwitch.*`, lien pied de page localisé
+> `https://www.angelivisions.com/[lang]/av-ip-switch`, fonction **Créer un raccourci**
+> (`/Applications/AV IP-Switch.app` + alias Finder natif `~/Desktop/AV IP-Switch`),
+> **56 tests** Swift Testing dans **7 suites** réussis, compilation Intel, Apple Silicon
+> et universelle réussie, signature ad-hoc et DMG vérifiés (`hdiutil verify`).
+> Les vérifications visuelles de la v1.4 et les écritures réseau réelles restent à
+> valider manuellement. Voir `PLAN-ACTION-MACOS.md`.
 
-> **Reprise du projet** : pour l'état complet, les blocages, la bascule
-> d'OpenCode vers macOS, le prompt de reprise et la checklist de tests, lire
+> **Reprise et historique** : pour l'état complet, l'historique des passes, les
+> empreintes SHA-256 et la checklist de tests, lire
 > [`ETAT-DU-PROJET-MACOS.md`](ETAT-DU-PROJET-MACOS.md).
 
 ## Téléchargement
 
-Release macOS **v1.1.3** :
-<https://github.com/danijay75/easy-ip-switch/releases/tag/v1.1.3-macos>
+Dépôt GitHub : <https://github.com/danijay75/av-ip-switch>  
+Page produit : <https://www.angelivisions.com/fr/av-ip-switch>
 
-Trois DMG sont disponibles : Intel, Apple Silicon et universel.
+Trois DMG (et trois archives ZIP + `SHA256SUMS.txt`) sont générés pour la version **1.4** :
+Intel, Apple Silicon et universel.
 
 ## Prérequis
 
@@ -48,19 +53,20 @@ bash scripts/build-mac.sh
 Le script produit :
 
 ```
-mac/dist/Easy IP-Switch v1.1.3 (Intel).app
-mac/dist/Easy IP-Switch v1.1.3 (Apple Silicon).app
-mac/dist/Easy IP-Switch v1.1.3 (Intel).dmg
-mac/dist/Easy IP-Switch v1.1.3 (Apple Silicon).dmg
-mac/dist/Easy IP-Switch v1.1.3 (Intel).zip
-mac/dist/Easy IP-Switch v1.1.3 (Apple Silicon).zip
+mac/dist/AV IP-Switch v1.4 (Intel).app
+mac/dist/AV IP-Switch v1.4 (Apple Silicon).app
+mac/dist/av-ip-switch-1.4-macos-intel.dmg
+mac/dist/av-ip-switch-1.4-macos-apple-silicon.dmg
+mac/dist/av-ip-switch-1.4-macos-intel.zip
+mac/dist/av-ip-switch-1.4-macos-apple-silicon.zip
+mac/dist/SHA256SUMS.txt
 ```
 
 Chaque application est signée en ad-hoc (`codesign --sign -`), ce qui est
 obligatoire pour lancer un binaire arm64. Aucun certificat Apple n'est requis
 pour un usage local.
 
-Chaque DMG est un installateur par glisser-déposer : il contient l'application
+Chaque DMG est un installateur par glisser-déposer : il contient `AV IP-Switch.app`
 et un raccourci vers **Applications**.
 
 Version universelle facultative (un seul binaire Intel + Apple Silicon) :
@@ -69,7 +75,8 @@ Version universelle facultative (un seul binaire Intel + Apple Silicon) :
 bash scripts/build-mac.sh --universal
 ```
 
-Cela ajoute `Easy IP-Switch v1.1.3 (Universelle).app`, son zip et son DMG.
+Cela ajoute `AV IP-Switch v1.4 (Universelle).app`, `av-ip-switch-1.4-macos-universal.zip`,
+`av-ip-switch-1.4-macos-universal.dmg` et met à jour `SHA256SUMS.txt`.
 
 ## Installer depuis un DMG
 
@@ -77,13 +84,26 @@ Cela ajoute `Easy IP-Switch v1.1.3 (Universelle).app`, son zip et son DMG.
    - **Apple Silicon** : Mac avec puce M1, M2, M3, M4…
    - **Intel** : Mac avec processeur Intel ;
    - **Universelle** : fonctionne sur les deux.
-2. Dans la fenêtre qui s'ouvre, glisser **Easy IP-Switch** dans le dossier
+2. Dans la fenêtre qui s'ouvre, glisser **AV IP-Switch.app** dans le dossier
    **Applications**. Le fichier `Lisez-moi.txt` rappelle la procédure.
 3. Éjecter le volume, puis lancer l'application depuis **Applications**.
 
-Pour créer en plus un raccourci sur le Bureau, double-cliquer sur
-**Installer sur le Bureau** : l'application est copiée dans **Applications** et
-un lien est créé sur le Bureau du compte connecté.
+### Raccourci sur le Bureau
+
+Deux méthodes sont disponibles :
+
+1. **Depuis l'application (recommandé)** : cliquer sur **Créer un raccourci**
+   (à gauche de **Réglages Réseau**). L'application se copie vers
+   `/Applications/AV IP-Switch.app` via `ditto` (avec demande d'autorisation
+   administrateur si `/Applications` n'est pas accessible en écriture) et crée
+   un **alias Finder natif** `~/Desktop/AV IP-Switch`. Le bouton disparaît
+   automatiquement dès que la copie `1.4` et un raccourci valide existent (avec
+   repli *fail-open* si l'accès au Bureau est refusé ou indisponible, et sans
+   solliciter `~/Desktop` au démarrage si `/Applications/AV IP-Switch.app` n'est
+   pas encore en version `1.4`).
+2. **Depuis le DMG** : double-cliquer sur **Installer sur le Bureau** : l'application
+   est copiée dans `/Applications/AV IP-Switch.app` et un lien est créé sur le
+   Bureau du compte connecté.
 
 
 > Un raccourci Bureau ne peut pas être livré tel quel dans le DMG : chaque
@@ -119,7 +139,7 @@ message, car la signature ad-hoc ne remplace pas une signature Developer ID.
 Utiliser **clic droit → Ouvrir**, ou retirer l'attribut de quarantaine :
 
 ```bash
-xattr -dr com.apple.quarantine "Easy IP-Switch v1.1.3 (Apple Silicon).app"
+xattr -dr com.apple.quarantine "AV IP-Switch v1.4 (Apple Silicon).app"
 ```
 
 ## Langues
@@ -129,7 +149,10 @@ L'interface est disponible en **français, anglais, allemand et espagnol**.
 - Français par défaut au premier lancement.
 - Sélecteur de drapeaux dans l'en-tête, à côté du thème.
 - Changement immédiat, sans redémarrage.
-- Choix mémorisé dans `UserDefaults` (`EasyIPSwitch.language`).
+- Choix mémorisé dans `UserDefaults` (`AVIPSwitch.language`, migré automatiquement
+  depuis `EasyIPSwitch.language` et l'ancien bundle `com.angelivisions.easyipswitch`).
+- Le lien du pied de page pointe vers la page localisée correspondante
+  (`https://www.angelivisions.com/[lang]/av-ip-switch`).
 - Drapeaux dans `assets/flags/`, copiés dans `Contents/Resources/flags` par le
   script de build.
 - Toutes les chaînes visibles utilisent le catalogue `LocalizationCatalog`
@@ -147,7 +170,8 @@ notice RGPD dans la langue en cours :
 - fermer la fenêtre équivaut à refuser.
 
 L'acceptation est mémorisée dans `UserDefaults`
-(`EasyIPSwitch.termsAccepted`). Un refus n'est pas mémorisé : l'application
+(`AVIPSwitch.termsAccepted`, migré automatiquement depuis
+`EasyIPSwitch.termsAccepted`). Un refus n'est pas mémorisé : l'application
 se ferme et la question revient au lancement suivant. Une fois acceptée, la
 fenêtre ne réapparaît plus, y compris après une mise à jour.
 
@@ -187,12 +211,14 @@ fonctionne pour développer l'interface et tester les appels réseau.
 
 Le projet contient une cible `EasyIPSwitchTests` (Swift Testing) qui couvre la
 validation IPv4, le modèle de carte réseau, l'analyse des résultats de ping, la
-localisation et le consentement aux conditions d'utilisation. **48 tests**, 6 suites.
+localisation, le consentement aux conditions d'utilisation, la migration des
+préférences et l'installation du raccourci Applications/Bureau. **56 tests**, **7 suites**.
 
-Depuis le dossier `mac` :
+Depuis le dossier `mac` (utiliser `--scratch-path` hors volume pCloud si le dépôt
+est synchronisé) :
 
 ```bash
-bash scripts/test.sh
+bash scripts/test.sh --scratch-path /tmp/av-ip-switch-swiftpm
 ```
 
 Le script est nécessaire avec les **Command Line Tools seuls** : il ajoute les
@@ -208,9 +234,9 @@ Developer et un certificat **Developer ID Application** :
 ```bash
 codesign --force --deep --options runtime \
   --sign "Developer ID Application: VOTRE NOM (TEAMID)" \
-  "Easy IP-Switch v1.1.3 (Apple Silicon).app"
+  "AV IP-Switch v1.4 (Universelle).app"
 
-ditto -c -k --keepParent "Easy IP-Switch v1.1.3 (Apple Silicon).app" archive.zip
+ditto -c -k --keepParent "AV IP-Switch v1.4 (Universelle).app" archive.zip
 
 xcrun notarytool submit archive.zip \
   --apple-id "votre@compte" \
@@ -218,7 +244,7 @@ xcrun notarytool submit archive.zip \
   --password "mot-de-passe-application" \
   --wait
 
-xcrun stapler staple "Easy IP-Switch v1.1.3 (Apple Silicon).app"
+xcrun stapler staple "AV IP-Switch v1.4 (Universelle).app"
 ```
 
 Répéter pour la version Intel, ou notariser une version universelle.
@@ -289,37 +315,41 @@ mac/
 │   ├── build-mac.sh              # Intel + Apple Silicon (+ universelle)
 │   └── make-icns.sh              # PNG → .icns via sips/iconutil
 └── Sources/EasyIPSwitch/
-    ├── EasyIPSwitchApp.swift     # point d'entrée, fenêtre, conditions, fermeture
-    ├── AppInfo.swift             # nom, version v1.1.3, liens
-    ├── TermsConsent.swift        # consentement mémorisé dans UserDefaults
-    ├── TermsContent.swift        # textes des conditions dans les 4 langues
-    ├── TermsView.swift           # fenêtre des conditions et RGPD
-    ├── AppTheme.swift            # palettes clair/sombre
-    ├── Models.swift              # modèles et messages
-    ├── IPv4.swift                # validation IPv4
-    ├── Shell.swift               # exécution de commandes
-    ├── NetworkReader.swift       # lecture SystemConfiguration
-    ├── NetworkWriter.swift       # écriture networksetup + autorisation
-    ├── PingRunner.swift          # ping et analyse des résultats
-    ├── SystemSettings.swift      # ouverture des Réglages Réseau macOS
-    ├── AdapterCardModel.swift    # état et validation d'une carte
-    ├── AppModel.swift            # logique applicative
+    ├── EasyIPSwitchApp.swift      # point d'entrée, fenêtre, conditions, fermeture
+    ├── AppInfo.swift              # nom AV IP-Switch, version v1.4, liens localisés
+    ├── PreferencesMigration.swift # migration UserDefaults EasyIPSwitch → AVIPSwitch
+    ├── AppShortcutInstaller.swift # copie /Applications + alias Finder natif Bureau
+    ├── TermsConsent.swift         # consentement mémorisé dans UserDefaults
+    ├── TermsContent.swift         # textes des conditions dans les 4 langues
+    ├── TermsView.swift            # fenêtre des conditions et RGPD
+    ├── AppTheme.swift             # palettes clair/sombre
+    ├── Models.swift               # modèles et messages
+    ├── IPv4.swift                 # validation IPv4
+    ├── Shell.swift                # exécution de commandes
+    ├── NetworkReader.swift        # lecture SystemConfiguration
+    ├── NetworkWriter.swift        # écriture networksetup + autorisation
+    ├── PingRunner.swift           # ping et analyse des résultats
+    ├── SystemSettings.swift       # ouverture des Réglages Réseau macOS
+    ├── AdapterCardModel.swift     # état et validation d'une carte
+    ├── AppModel.swift             # logique applicative + état raccourci
     └── Views/
-        ├── Components.swift      # boutons, champs, segments, interrupteur
-        ├── ContentView.swift     # en-tête, onglets, pied de page
-        ├── AdapterCardView.swift # carte réseau
-        └── PingView.swift        # test de ping
+        ├── Components.swift       # boutons, champs, segments, interrupteur
+        ├── ContentView.swift      # en-tête, onglets, raccourci, pied de page
+        ├── AdapterCardView.swift  # carte réseau
+        └── PingView.swift         # test de ping
 ```
 
 ## Liste de vérification sur Mac
 
-À faire lors du premier lancement sur le Mac (impossible depuis Windows) :
+À faire lors du lancement sur le Mac (vérifications visuelles et réseau) :
 
-- [ ] Au premier lancement, la fenêtre **Conditions d'utilisation et RGPD** s'affiche.
+- [ ] Au premier lancement sans accord préalable, la fenêtre **Conditions d'utilisation et RGPD** s'affiche.
+- [ ] Pour une migration depuis `Easy IP-Switch`, les préférences (accord RGPD, langue, thème) sont conservées automatiquement.
 - [ ] **J'accepte** ouvre l'application et l'accord est mémorisé.
 - [ ] **Je refuse**, Échap ou la fermeture de la fenêtre quittent l'application.
 - [ ] Après acceptation, la fenêtre ne réapparaît plus au lancement suivant.
-- [ ] L'en-tête affiche **Easy IP-Switch v1.1.3**.
+- [ ] L'en-tête et le titre de fenêtre affichent **AV IP-Switch v1.4**.
+- [ ] Le bouton **Créer un raccourci** apparaît à gauche de **Réglages Réseau**, installe `/Applications/AV IP-Switch.app` et crée l'alias Finder `~/Desktop/AV IP-Switch`, affiche le message de confirmation dans la barre de statut, puis disparaît.
 - [ ] Les cartes Wi-Fi/Ethernet apparaissent avec leur adresse actuelle.
 - [ ] Chaque carte affiche aussi le nom matériel et le périphérique (ex. « Wi-Fi — en0 »).
 - [ ] Le passage DHCP → adresse fixe demande l'autorisation admin et s'applique.
@@ -332,5 +362,5 @@ mac/
 - [ ] Le bouton **Réglages Réseau** ouvre les réglages réseau de macOS.
 - [ ] Le thème clair/sombre est mémorisé.
 - [ ] La fermeture avec modifications en attente propose les trois choix.
-- [ ] Les liens du pied de page (site et don) s'ouvrent dans le navigateur.
-- [ ] L'application correspondant à l'architecture du Mac se lance (Intel ou Apple Silicon).
+- [ ] Les liens du pied de page (page localisée `www.angelivisions.com/[lang]/av-ip-switch` et don) s'ouvrent dans le navigateur.
+- [ ] L'application correspondant à l'architecture du Mac se lance (Intel, Apple Silicon ou Universelle).
