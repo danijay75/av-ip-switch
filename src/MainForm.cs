@@ -172,7 +172,7 @@ namespace EasyIpSwitch
             _content.BackColor = Theme.Bg;
             _content.Padding = Padding.Empty;
 
-            _tabs.Items = new string[] { L.T("Cartes réseau"), L.T("Test de ping"), L.T("Scan réseaux") };
+            _tabs.Items = new string[] { L.T("Cartes réseau"), L.T("Test de ping"), L.T("Scan réseaux (Beta)") };
             _tabs.SelectedIndexChanged += delegate { UpdateTab(); };
             _content.Controls.Add(_tabs);
 
@@ -278,7 +278,7 @@ namespace EasyIpSwitch
             _btnConnections.Text = L.T("Connexions réseau");
             _btnConnections.AccessibleName = L.T("Connexions réseau");
             _btnConnections.AccessibleDescription = L.T("Ouvre les Connexions réseau Windows et crée un raccourci sur le Bureau.");
-            _tabs.Items = new string[] { L.T("Cartes réseau"), L.T("Test de ping"), L.T("Scan réseaux") };
+            _tabs.Items = new string[] { L.T("Cartes réseau"), L.T("Test de ping"), L.T("Scan réseaux (Beta)") };
             _lnkDonate.Text = L.T("Faire un don");
             _lblCopyright.Text = AppInfo.CopyrightLine;
             int start = _lblCopyright.Text.IndexOf("Angeli Visions", StringComparison.Ordinal);

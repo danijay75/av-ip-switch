@@ -952,7 +952,7 @@ namespace EasyIpSwitch
                 + "Haga clic en «Acepto» para recordar su consentimiento y abrir la aplicación, o en «Rechazo» para cerrar la aplicación (se le volverá a preguntar en el próximo inicio).");
 
             // Scan réseaux
-            Add("Scan réseaux", "Network scan", "Netzwerk-Scan", "Escaneo de red");
+            Add("Scan réseaux (Beta)", "Network scan (Beta)", "Netzwerk-Scan (Beta)", "Escaneo de red (Beta)");
             Add("Scanner le réseau local", "Scan the local network", "Das lokale Netzwerk scannen", "Escanear la red local");
             Add("Découvrez les machines connectées, leur adresse et leur système. Les agents ajoutent le DHCP, le pare-feu et les actions à distance.",
                 "Discover connected machines, their address and system. Agents add DHCP, firewall and remote actions.",

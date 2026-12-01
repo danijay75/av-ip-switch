@@ -139,7 +139,7 @@ namespace EasyIpSwitch
             _table.HoverSelection = false;
             _table.ShowItemToolTips = true;
             _table.TabStop = true;
-            _table.AccessibleName = L.T("Scan réseaux");
+            _table.AccessibleName = L.T("Scan réseaux (Beta)");
             _table.Columns.Add(L.T("Nom"), 120, HorizontalAlignment.Left);
             _table.Columns.Add(L.T("Adresse IP"), 110, HorizontalAlignment.Left);
             _table.Columns.Add(L.T("DHCP"), 60, HorizontalAlignment.Left);
@@ -998,7 +998,7 @@ namespace EasyIpSwitch
             _menuCopy.Text = L.T("Copier l'adresse IP");
             _combo.AccessibleName = L.T("Carte réseau / sous-réseau");
             _range.AccessibleName = L.T("Plage à scanner");
-            _table.AccessibleName = L.T("Scan réseaux");
+            _table.AccessibleName = L.T("Scan réseaux (Beta)");
             _table.AccessibleDescription = L.T("Double-cliquez pour copier l'adresse IP.");
             _tip.SetToolTip(_chkAgents, L.T("Disponible avec l'agent AV IP-Switch."));
 

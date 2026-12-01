@@ -109,7 +109,7 @@ namespace EasyIpSwitch
                 Assert(tabs.Items.Length == 3
                     && tabs.Items[0] == "Network cards"
                     && tabs.Items[1] == "Ping test"
-                    && tabs.Items[2] == "Network scan",
+                    && tabs.Items[2] == "Network scan (Beta)",
                     "The tabs must switch language.");
                 Assert(Field<LinkLabel>(form, "_lnkDonate").Text == "Donate",
                     "The donation link must switch language.");
@@ -123,7 +123,8 @@ namespace EasyIpSwitch
                 form.ApplyLanguage();
                 Assert(Field<FlatButton>(form, "_btnRefresh").Text == "Actualiser",
                     "Switching back to French must be immediate.");
-                Assert(tabs.Items[0] == "Cartes réseau", "French tabs must be restored.");
+                Assert(tabs.Items[0] == "Cartes réseau" && tabs.Items[2] == "Scan réseaux (Beta)",
+                    "French tabs must be restored.");
             }
         }
 

@@ -3,18 +3,18 @@
 Document de passation entre l'instance Antigravity Windows et l'instance Antigravity sur **le Mac dédié** (le dossier `mac/` n'est jamais modifié depuis Windows, conformément à `AGENTS.md`).
 
 > [!NOTE]
-> **Statut au 29 novembre 2026 — Passation macOS v1.4 terminée et publiée.**
-> Toutes les étapes macOS v1.4 ont été implémentées, testées (**56 tests / 7 suites**), compilées (Intel, Apple Silicon, Universelle), publiées dans la release GitHub [`v1.4-macos`](https://github.com/danijay75/av-ip-switch/releases/tag/v1.4-macos) et poussées sur `danijay75/angelivisions` (`65dbda3`). Voir la **[section 7 (Compte rendu de retour vers Windows)](#7-compte-rendu-de-retour-vers-windows-29-novembre-2026)** pour le détail complet et les actions restantes côté Windows.
+> **Statut au 1er décembre 2026 — Nouvelle passation active pour macOS v1.4 : ajout de l'onglet « Scan réseaux (Beta) ».**
+> Le renommage `AV IP-Switch`, le bouton `Créer un raccourci` et le pied de page localisé ont déjà été implémentés et publiés sur macOS (`v1.4-macos`, commit `44e8402`). Sur Windows (`v1.4`), l'onglet **Scan réseaux** a été renommé **`Scan réseaux (Beta)`** et recomposé. Il reste maintenant à porter **Scan réseaux (Beta)** (Lot 1, sans agent) dans **macOS v1.4** selon la **[section 8](#8-passation-macos-v14--ajout-de-longlet-scan-réseaux-beta)**.
 
 > [!IMPORTANT]
-> **Règle de périmètre** : depuis Windows, ne jamais intervenir sur `mac/` (`AGENTS.md`). **Vérifié et clos le 1er décembre 2026** : les dépôts locaux sont synchronisés et la v1.4 (Windows + macOS) est en production et vérifiée en ligne sur `angelivisions.com` (déploiement incluant `65dbda3`).
+> **Règle de périmètre** : depuis Windows, ne jamais intervenir sur `mac/` (`AGENTS.md`). Sur le Mac dédié, après `git pull`, suivre la **section 8** ci-dessous.
 
 ---
 
-## Prompt prêt à coller dans Antigravity sur Windows (reprise après le Mac)
+## Prompt prêt à coller dans Antigravity sur le Mac
 
 ```text
-Mets d'abord à jour les dépôts locaux (`git pull` dans `av-ip-switch` et dans `angelivisions`), puis lis la section 7 de `docs/PASSATION-MACOS-1.4.md`. Le portage macOS v1.4 est implémenté, poussé (`44e8402`), publié sur GitHub (`v1.4-macos`) et intégré dans `danijay75/angelivisions` (`65dbda3`, validé avec `tsc --noEmit` et `npm run build`). Déploie le site en production depuis Windows avec `.\.agent\deploy.ps1`, vérifie les pages HTTP 200 et les téléchargements DMG macOS 1.4 + `SHA256SUMS.txt`, puis confirme si d'autres tâches Windows (ex. Scan réseaux ou signature commerciale) doivent être lancées.
+Mets d'abord le dépôt Git à jour (`git pull --rebase origin main` dans `AV IP-Switch`), puis lis intégralement la section 8 de `docs/PASSATION-MACOS-1.4.md` ainsi que `docs/SCAN-RESEAUX-2.0.1.md` et les fichiers Windows de référence (`src/ScanRangeParser.cs`, `src/NetworkScanner.cs`, `src/ScanView.cs`, `src/Localization.cs` lignes 954-1051). Implémente ensuite l'onglet « Scan réseaux (Beta) » (Lot 1) sur macOS dans AV IP-Switch v1.4, ajoute les tests Swift, exécute `bash mac/scripts/test.sh --scratch-path /tmp/av-ip-switch-swiftpm` et `bash mac/scripts/build-mac.sh --universal`, mets à jour `mac/README.md`, `mac/PLAN-ACTION-MACOS.md`, `mac/ETAT-DU-PROJET-MACOS.md` et la release GitHub `v1.4-macos`, puis mets à jour `danijay75/angelivisions` et `docs/PASSATION-MACOS-1.4.md`.
 ```
 
 ---
@@ -30,9 +30,9 @@ Mets d'abord à jour les dépôts locaux (`git pull` dans `av-ip-switch` et dans
 - **Branche `main`** :
   - Windows **v1.4** compilé, testé et poussé (`ed81257`).
   - macOS **v1.4** compilé, testé et poussé (`44e8402`).
-- **Release GitHub Windows publiée** : [`v1.4`](https://github.com/danijay75/av-ip-switch/releases/tag/v1.4) (actifs Windows uniquement) :
-  - `av-ip-switch-1.4-windows.exe` (335 360 octets, SHA-256 `8B8C504BC8D373EF6323D3D7B369B89E92CFA48BB996C350368F0727B22AA1A4`)
-  - `av-ip-switch-1.4-windows.zip` (138 240 octets, SHA-256 `195245C895C76D624BFAAF17F5AD298431A36F4517C81561F53DD4C89A0F2509`)
+- **Release GitHub Windows publiée** : [`v1.4`](https://github.com/danijay75/av-ip-switch/releases/tag/v1.4) (actifs Windows uniquement, recompilée avec l'onglet `Scan réseaux (Beta)`) :
+  - `av-ip-switch-1.4-windows.exe` (335 360 octets, SHA-256 `735D0F8D769AC3548E0DC48879CCF58C91A3309E4B8D7B1AC75F56F1506F47F2`)
+  - `av-ip-switch-1.4-windows.zip` (138 255 octets, SHA-256 `F7986439D0C5EAAAF9A6B8DEAF5E552D9C06D6B1560E0DD05ECAE60C8E8B4DB9`)
   - `SHA256SUMS.txt`
 - **Release GitHub macOS publiée** : [`v1.4-macos`](https://github.com/danijay75/av-ip-switch/releases/tag/v1.4-macos) (7 actifs : 3 DMG + 3 ZIP + `SHA256SUMS.txt`, voir section 7.3).
 - **Tests vérifiés** :
@@ -313,7 +313,105 @@ Travail exécuté sur le Mac dédié (Apple Silicon `arm64`, macOS `26.6.2` `25G
   - `https://angelivisions.com/downloads/av-ip-switch/SHA256SUMS.txt` : **HTTP 200** (`504` octets, empreintes Windows `1.4` + 3 DMG macOS `1.4` exactes).
   - Release GitHub [`v1.4-macos`](https://github.com/danijay75/av-ip-switch/releases/tag/v1.4-macos) vérifiée (`AV IP-Switch v1.4 (macOS)`).
 
-#### Chantiers ultérieurs non inclus dans la v1.4
+#### Chantiers ultérieurs non inclus dans la passation initiale (29 nov.)
 - **Validation manuelle finale sur Mac** (`mac/PLAN-ACTION-MACOS.md`) : contrôle visuel complet des 4 langues, clic réel sur **Créer un raccourci** vers `/Applications`, tests d'écriture réseau réels (`networksetup`) et test sur Mac Intel physique.
-- **Parité « Scan réseaux » (Lot 1)** : à porter ultérieurement sur macOS selon `docs/SCAN-RESEAUX-2.0.1.md` (`src/ScanView.cs`, `src/NetworkScanner.cs`, `src/ScanRangeParser.cs`), puis déployer la version suivante commune.
+- **Parité « Scan réseaux (Beta) » (Lot 1)** : **activée en v1.4 — voir la section 8 ci-dessous** pour l'implémentation sur macOS.
 - **Signature commerciale / Notarisation** : signature Windows Authenticode (`docs/SIGNATURE-WINDOWS.md`) et certificat Apple Developer ID + notarisation macOS (`mac/README.md`).
+
+---
+
+## 8. Passation macOS v1.4 : ajout de l'onglet « Scan réseaux (Beta) »
+
+Suite à la décision produit du 1er décembre 2026, l'onglet **Scan réseaux** est intégré dès la **v1.4** sur **toutes les plateformes** (Windows + macOS), avec la mention **`(Beta)`** visible dans le titre de l'onglet.
+
+Côté Windows, le libellé d'onglet a déjà été passé en `(Beta)` dans cette même version `1.4`.
+
+### 8.1 Libellés exacts de l'onglet (4 langues)
+
+Respecter exactement ces libellés dans `TabBarView` (`ContentView.swift`), `LocalizationCatalog.swift` / `LocalizationExtras.swift` et les tests :
+
+| Langue | Libellé exact |
+|---|---|
+| Français (`fr`) | `Scan réseaux (Beta)` |
+| Anglais (`en`) | `Network scan (Beta)` |
+| Allemand (`de`) | `Netzwerk-Scan (Beta)` |
+| Espagnol (`es`) | `Escaneo de red (Beta)` |
+
+### 8.2 Fichiers de référence Windows à lire sur le Mac
+
+Avant d'écrire le code Swift, lire intégralement :
+1. `docs/SCAN-RESEAUX-2.0.1.md` (spécification fonctionnelle et architecture du Lot 1 sans agent).
+2. `src/ScanRangeParser.cs` (règles d'analyse des plages, limites `65 536` adresses, seuil d'avertissement `4 096`).
+3. `src/NetworkScanner.cs` (construction des sous-réseaux locaux, sonde ICMP + ARP, résolution des noms, classification OS).
+4. `src/ScanView.cs` (disposition UI, tableau triable, zone Détails, menu contextuel / copier IP, case agents distants désactivée, horloge relative).
+5. `src/Localization.cs` lignes **954 à 1051** (toutes les chaînes exactes en FR / EN / DE / ES).
+
+### 8.3 Fichiers `mac/` à créer et modifier sur le Mac
+
+1. **`mac/Sources/EasyIPSwitch/Models.swift`** :
+   - Ajouter `.scan` à l'enum `MainTab` (`cards`, `ping`, `scan`).
+
+2. **`mac/Sources/EasyIPSwitch/ScanRangeParser.swift`** *(nouveau)* :
+   - Port exact de `src/ScanRangeParser.cs` :
+     - Formats supportés séparés par `,` ou `;` : CIDR (`192.168.1.0/24`), intervalle (`192.168.1.10-50` ou fin complète `192.168.1.10-192.168.1.50`), IP unique (`192.168.1.1`).
+     - Pour un CIDR `/0..30`, exclure réseau et broadcast (comme Windows `ScanView.cs` / `NetworkScanner.cs`, en `/31` et `/32` inclure toutes les adresses de la plage).
+     - Limites identiques : max **65 536** adresses par plage et au total (`RangeTooLarge`, `TotalTooLarge`), seuil d'avertissement à **> 4 096** adresses (`NSAlert` de confirmation avant lancement).
+
+3. **`mac/Sources/EasyIPSwitch/NetworkScanner.swift`** *(nouveau)* :
+   - **Fonctionnement Lot 1 sans privilèges `root`** sur macOS :
+     - **Sous-réseaux locaux** : calculés depuis les interfaces actives chargées dans `model.cards` (ignorer interfaces désactivées, sans IP/masque valide ou APIPA `169.254.x.x`), plus l'entrée `Toutes les cartes` / CIDR individuels.
+     - **Découverte d'hôtes sans root** :
+       - Sonde ICMP non privilégiée (`socket(AF_INET, SOCK_DGRAM, IPPROTO_ICMP)` ou exécution bornée de `/sbin/ping -c 1 -W ...` par lots avec concurrence maîtrisée, ex. 32 à 64 tâches via `TaskGroup`), avec mesure RTT et extraction du TTL lorsque disponible.
+       - Note : comme le ping ou une sonde UDP port 33434 / 80 peuplent le cache ARP du noyau macOS même pour les machines bloquant ICMP en pare-feu, lire ensuite `/usr/sbin/arp -an` pour récupérer les **adresses MAC** et détecter les machines présentes en ARP même si l'ICMP n'a pas répondu (cocher `ARP` / `ICMP`, RTT si ICMP a répondu).
+     - **Résolution de noms** : reverse DNS (`getnameinfo` / `CFHost`) + mDNS/Bonjour sur `.local` ou NetBIOS si accessible, de façon asynchrone avec annulation propre.
+     - **Heuristique OS (`HostSystem`)** : reprise de la logique Windows (TTL ~128 -> Windows, ~64 -> Mac/Linux, ~255 -> Équipement réseau, ou Inconnu).
+     - **Annulation** : prise en charge immédiate du bouton **Arrêter** (`Task` / `CancellationToken`), et progression en direct (`Scan de {0}… {1}/{2}`).
+
+4. **`mac/Sources/EasyIPSwitch/Views/ScanView.swift`** *(nouveau)* :
+   - Interface SwiftUI cohérente avec `CardsView`, `PingView` et `ThemeState` :
+     - En-tête : titre `"Scanner le réseau local"` + sous-titre `"Découvrez les machines connectées, leur adresse et leur système. Les agents ajoutent le DHCP, le pare-feu et les actions à distance."`
+     - Sélecteur `Carte réseau / sous-réseau` (toutes les cartes + chaque sous-réseau local), champ `Plage à scanner` (pré-rempli automatiquement tant que l'utilisateur n'édite pas manuellement), boutons **Scanner** (primaire) et **Arrêter** (secondaire), case **Inclure les agents distants** désactivée/grisée avec info-bulle `"Disponible avec l'agent AV IP-Switch."`.
+     - Tableau triable par colonne (Nom, IP, MAC, DHCP, Pare-feu, Système, Ping, Dernière réponse ; les colonnes `Serveur DHCP` et `Pare-feu` affichent `—` en Lot 1 sans agent).
+     - Double-clic et menu contextuel **Copier l'adresse IP** (mettant à jour le statut avec `"Adresse IP copiée."`).
+     - Panneau **Détails** en bas affichant les informations de la machine sélectionnée + rafraîchissement de l'horloge relative (`à l'instant`, `il y a X s/min/h`).
+
+5. **`mac/Sources/EasyIPSwitch/Views/ContentView.swift`** :
+   - Dans `TabBarView` : ajouter `tab(language.t("Scan réseaux (Beta)"), tab: .scan)` à droite de `Test de ping`.
+   - Dans le `ZStack` principal : ajouter `ScanView()` lié à `model.tab == .scan` (même pattern `.opacity` / `.allowsHitTesting` / `.disabled` / `.accessibilityHidden` que `CardsView` et `PingView`).
+   - Dans `HeaderView` / raccourcis clavier / `ContentView` : vérifier que l'ajout du 3e onglet ne comprime pas `TabBarView` avec les boutons `Créer un raccourci` et `Réglages Réseau` sur la largeur minimale de fenêtre (`920 pt`).
+
+6. **Localisation** :
+   - `mac/Sources/EasyIPSwitch/LocalizationCatalog.swift` et `mac/Sources/EasyIPSwitch/LocalizationExtras.swift` : importer toutes les traductions FR / EN / DE / ES issues de `src/Localization.cs` (lignes 954-1051) ainsi que la clé d'onglet **`Scan réseaux (Beta)`**.
+
+7. **Tests Swift (`mac/Tests/EasyIPSwitchTests/`)** :
+   - Créer `ScanRangeParserTests.swift` : CIDR (`/24`, `/32`, préfixe invalide), intervalles (`192.168.1.10-50`, fin < début), listes multiples, dépassement `65 536` adresses, déduplication.
+   - Mettre à jour `LocalizationTests.swift` : vérifier la traduction dans les 4 langues de `"Scan réseaux (Beta)"` (`Network scan (Beta)`, `Netzwerk-Scan (Beta)`, `Escaneo de red (Beta)`) et l'exhaustivité des clés Scan réseaux.
+
+8. **Documentation macOS** :
+   - Mettre à jour `mac/README.md`, `mac/PLAN-ACTION-MACOS.md`, `mac/ETAT-DU-PROJET-MACOS.md`.
+
+### 8.4 Vérifications, build et publication après implémentation sur le Mac
+
+1. **Tests et compilation sur le Mac** :
+   ```bash
+   bash mac/scripts/test.sh --scratch-path /tmp/av-ip-switch-swiftpm
+   bash mac/scripts/build-mac.sh --universal
+   ```
+   - Vérifier également `codesign --verify --deep --strict --verbose=2` et `hdiutil verify` sur les 3 `.dmg`, et tester manuellement l'onglet **Scan réseaux (Beta)** sur un réseau local réel macOS (autorisation Réseau local sous macOS 15+, scan `/24`, tri, double-clic copier IP, arrêt en cours de scan).
+
+2. **GitHub (`danijay75/av-ip-switch`)** :
+   - Commiter et pousser les modifications `mac/` sur `origin/main`.
+   - Mettre à jour les actifs de la release **`v1.4-macos`** :
+     ```bash
+     gh release upload v1.4-macos <les 3 DMG + 3 ZIP + SHA256SUMS.txt> --repo danijay75/av-ip-switch --clobber
+     ```
+
+3. **Site web (`danijay75/angelivisions`)** :
+   - Copier les 3 nouveaux `.dmg` macOS `1.4` dans `public/downloads/av-ip-switch/`.
+   - Mettre à jour **uniquement les 3 lignes macOS** dans `public/downloads/av-ip-switch/SHA256SUMS.txt` (**en conservant intactes les 2 lignes Windows `1.4`**).
+   - Dans `app/av-ip-switch-page/content.ts`, mettre à jour la ligne de fonctionnalité **Scan réseaux (Beta)** dans les 4 langues (`fr`, `en`, `de`, `es`) si elle mentionne désormais la parité Windows + macOS.
+   - Vérifier `npx tsc --noEmit` et `npm run build`, puis commiter et pousser sur `origin/main` (le déploiement VPS final `.\.agent\deploy.ps1` se fait ensuite depuis Windows).
+
+4. **Compte rendu de retour** :
+   - Ajouter une section 8.5 (ou mettre à jour la section 7) dans `docs/PASSATION-MACOS-1.4.md` avec les nouveaux SHA-256 macOS, le commit et les résultats des tests Swift, puis commiter et pousser sur `danijay75/av-ip-switch`.
+
