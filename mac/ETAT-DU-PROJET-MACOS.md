@@ -1,11 +1,11 @@
 # AV IP-Switch — état du projet et passation macOS
 
-**Dernière mise à jour :** 29 novembre 2026  
-**Version macOS actuelle :** 1.4 — release **`v1.4-macos`** publiée  
+**Dernière mise à jour :** 1er décembre 2026  
+**Version macOS actuelle :** 1.4 — release **`v1.4-macos`** mise à jour (avec **Scan réseaux (Beta)**)  
 **Version Windows actuelle :** 1.4 — release **`v1.4`** publiée  
 **Dépôt GitHub public :** <https://github.com/danijay75/av-ip-switch> (licence MIT)  
 **Cible macOS :** macOS 12 (Monterey) ou plus récent, Intel x86_64 et Apple Silicon arm64  
-**Statut général :** Windows **1.4** (`v1.4`) et macOS **1.4** (`v1.4-macos`, `AV IP-Switch`, `com.angelivisions.avipswitch`) sont publiés sur GitHub et intégrés sur `danijay75/angelivisions` (`65dbda3`) ; seul le déploiement production du site web (`.\.agent\deploy.ps1`) reste à lancer depuis Windows. Voir la **section 24**.
+**Statut général :** Windows **1.4** (`v1.4`) et macOS **1.4** (`v1.4-macos`, `AV IP-Switch`, `com.angelivisions.avipswitch`, incluant l'onglet **Scan réseaux (Beta)** Lot 1) sont publiés sur GitHub et intégrés sur `danijay75/angelivisions`. Voir la **section 25**.
 
 ---
 
@@ -34,14 +34,14 @@ Le projet n'est pas un dépôt Git. Il vit sur pCloud, qui peut produire des fic
 | Élément | État |
 |---|---|
 | Application Windows v1.4 | Publiée sur GitHub (`v1.4`, 461 assertions, `av-ip-switch-1.4-windows.exe/.zip`) |
-| Source macOS SwiftUI | 26 fichiers Swift d'application et 7 fichiers de tests |
+| Source macOS SwiftUI | 29 fichiers Swift d'application et 8 fichiers de tests |
 | Projet Swift Package | Présent : `mac/Package.swift`, cible de tests incluse |
 | Script de build macOS | Mis à jour : `mac/scripts/build-mac.sh` génère `av-ip-switch-1.4-macos-*.dmg/.zip` et `SHA256SUMS.txt` |
 | Info.plist | Valide, `AV IP-Switch`, version `1.4`, `com.angelivisions.avipswitch`, minimum macOS `12.0`, `NSDesktopFolderUsageDescription` |
 | Compilation Swift réelle | **Réussie** sur macOS 26.6.2 (Apple Silicon), Swift 6.3.3 |
 | Applications `.app` Intel / Apple Silicon / Universelle | **Produites** dans `/tmp/av-ip-switch-mac-build/dist/` ; DMG, ZIP et `SHA256SUMS.txt` v1.4 livrés dans `mac/dist/` |
-| Tests automatisés | **56 tests** Swift Testing dans **7 suites** réussis |
-| Interface macOS v1.4 | Renommage `AV IP-Switch`, lien pied de page localisé `www.angelivisions.com/[lang]/av-ip-switch`, migration `UserDefaults`, bouton **Créer un raccourci** (`/Applications` + alias Finder Bureau) |
+| Tests automatisés | **66 tests** Swift Testing dans **8 suites** réussis |
+| Interface macOS v1.4 | Renommage `AV IP-Switch`, lien pied de page localisé `www.angelivisions.com/[lang]/av-ip-switch`, migration `UserDefaults`, bouton **Créer un raccourci**, onglet **Scan réseaux (Beta)** (Lot 1) |
 | Prochaine action | Déployer `danijay75/angelivisions` en production depuis Windows (`.\.agent\deploy.ps1`), puis effectuer les vérifications manuelles réseau/Intel sur Mac |
 
 **Conclusion :** Windows 1.4 (`v1.4`) et macOS 1.4 (`v1.4-macos`) sont publiés sur GitHub, et `danijay75/angelivisions` (`65dbda3`) est prêt à être déployé depuis Windows. Voir la **section 24** et `docs/PASSATION-MACOS-1.4.md` (section 7) pour le détail complet.
@@ -1776,3 +1776,28 @@ bash mac/scripts/test.sh --scratch-path /tmp/av-ip-switch-swiftpm
 3. Release GitHub **`v1.4-macos`** publiée : <https://github.com/danijay75/av-ip-switch/releases/tag/v1.4-macos> (3 DMG, 3 ZIP et `SHA256SUMS.txt`).
 4. Dépôt `danijay75/angelivisions` mis à jour et poussé (`65dbda3`) avec les 3 DMG v1.4, `SHA256SUMS.txt`, `macVersion: "1.4"`, `tsc --noEmit` et `npm run build` (88/88 pages) réussis.
 5. **Reste à exécuter côté Windows** : `git pull` dans les deux dépôts puis `.\.agent\deploy.ps1` dans `angelivisions` (voir `docs/PASSATION-MACOS-1.4.md` section 7), ainsi que les tests manuels réseau/visuels sur Mac listés dans `PLAN-ACTION-MACOS.md`.
+
+---
+
+## 25. Passe du 1er décembre 2026 — Onglet « Scan réseaux (Beta) » (Lot 1) sur macOS v1.4
+
+### 25.1 Résultat
+
+- **Nouvel onglet `Scan réseaux (Beta)`** (`Network scan (Beta)` / `Netzwerk-Scan (Beta)` / `Escaneo de red (Beta)`) intégré dans `TabBarView` et `ContentView`, avec largeur minimale de fenêtre ajustée à `920 × 620`.
+- **`ScanRangeParser.swift`** : analyse CIDR (`/0`..`/32`, exclusion réseau/broadcast sur `/0`..`/30`, bornes conservées sur `/31` et `/32`), intervalles (`a-b` et `ip1-ip2`), IP unique, listes `,`/`;`, déduplication, limite `65 536` adresses, seuil d'avertissement `> 4 096` (`NSAlert`).
+- **`NetworkScanner.swift`** : découverte locale sans `root` par sonde ICMP datagramme (`SOCK_DGRAM` + `IPPROTO_ICMP`, repli `/sbin/ping`), sollicitation et lecture du cache ARP (`/usr/sbin/arp -an`), lecture des adresses MAC locales (`SCNetworkInterfaceGetHardwareAddressString`), résolution de noms NetBIOS NBSTAT (UDP 137) + DNS inverse (`getnameinfo`), heuristique OS par TTL.
+- **`Views/ScanView.swift`** : sélecteur carte/sous-réseau, champ plage libre, boutons **Scanner** / **Arrêter**, case **Inclure les agents distants** désactivée avec info-bulle, barre de progression, tableau triable 8 colonnes, copie IP (double-clic, menu contextuel, `⌘C`), panneau **Détails** et horloge relative rafraîchie toutes les 5 s.
+- **Localisation & Tests** : 45 chaînes ajoutées dans `LocalizationCatalog.swift` (+ `Oui`/`Non`/`{0} ms` dans `LocalizationExtras.swift`), nouvelle suite `ScanRangeParserTests.swift` et tests de traduction dans `LocalizationTests.swift`.
+- **Tests Swift** : `bash mac/scripts/test.sh --scratch-path /tmp/av-ip-switch-swiftpm` → **`Test run with 66 tests in 8 suites passed after 0.083 seconds.`**
+- **Build universel & vérifications** : `codesign --verify --deep --strict` valide sur les 3 `.app`, `hdiutil verify` `VALID` sur les 3 `.dmg`.
+
+### 25.2 Artefacts et SHA-256 (`mac/dist/SHA256SUMS.txt`)
+
+| Fichier | Taille (octets) | SHA-256 |
+|---|---|---|
+| `av-ip-switch-1.4-macos-apple-silicon.dmg` | 1 473 205 | `26e51df854637fc4b070d2db1c20feb08ab0757b02a58f9b0764752ed5554654` |
+| `av-ip-switch-1.4-macos-intel.dmg` | 1 520 564 | `91a444e6bde5d255d1797d7484ce20e4453e38df004da2ff68fa0910493c96da` |
+| `av-ip-switch-1.4-macos-universal.dmg` | 2 243 692 | `150076bde6d1aaf00ba3539b28f927453363e299dc25951689409689ce1214ff` |
+| `av-ip-switch-1.4-macos-apple-silicon.zip` | 982 235 | `a8db0e86f8afe9f3323e9d27807a61c9dd53dcaa311a00c4801c4a8748e46ee4` |
+| `av-ip-switch-1.4-macos-intel.zip` | 1 019 283 | `8c05cdd46ea69fe17991138296023f2aab5111691fe64bef8e032f05a700c769` |
+| `av-ip-switch-1.4-macos-universal.zip` | 1 640 167 | `375de9b12e3287740d721a11684fbd3edcfa922e1924f45d04e9229584c882fd` |

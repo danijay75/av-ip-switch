@@ -66,4 +66,45 @@ enum IPv4 {
         guard candidate != ip, candidate < broadcast else { return nil }
         return format(candidate)
     }
+
+    static func formatMAC(_ raw: String, rejectSpecial: Bool = false) -> String {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !trimmed.lowercased().contains("incomplete") else { return "" }
+
+        let formatted: String
+        if trimmed.contains(":") || trimmed.contains("-") {
+            let parts = trimmed.split(whereSeparator: { $0 == ":" || $0 == "-" })
+            guard parts.count == 6 else { return "" }
+            var octets: [String] = []
+            octets.reserveCapacity(6)
+            for part in parts {
+                guard !part.isEmpty, part.count <= 2,
+                      let byte = UInt8(part, radix: 16) else {
+                    return ""
+                }
+                octets.append(String(format: "%02X", byte))
+            }
+            formatted = octets.joined(separator: ":")
+        } else {
+            let upper = trimmed.uppercased()
+            guard upper.count == 12,
+                  upper.allSatisfy({ ($0 >= "0" && $0 <= "9") || ($0 >= "A" && $0 <= "F") }) else {
+                return ""
+            }
+            var octets: [String] = []
+            octets.reserveCapacity(6)
+            var index = upper.startIndex
+            for _ in 0..<6 {
+                let next = upper.index(index, offsetBy: 2)
+                octets.append(String(upper[index..<next]))
+                index = next
+            }
+            formatted = octets.joined(separator: ":")
+        }
+
+        if rejectSpecial, formatted == "00:00:00:00:00:00" || formatted == "FF:FF:FF:FF:FF:FF" {
+            return ""
+        }
+        return formatted
+    }
 }

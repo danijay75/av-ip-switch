@@ -4,15 +4,17 @@ Portage natif SwiftUI de l'application Windows **AV IP-Switch v1.4** (ancienneme
 Version macOS : **v1.4**. Même interface, mêmes règles de validation,
 adaptées aux services réseau de macOS.
 
-> **État vérifié le 29 novembre 2026** (macOS 26.6.2, Apple Silicon, Swift 6.3.3) :
+> **État vérifié le 1er décembre 2026** (macOS 26.6.2, Apple Silicon, Swift 6.3.3) :
 > renommage complet en **AV IP-Switch v1.4**, migration sans perte des préférences
 > `EasyIPSwitch.*` → `AVIPSwitch.*`, lien pied de page localisé
-> `https://www.angelivisions.com/[lang]/av-ip-switch`, fonction **Créer un raccourci**
+> `https://www.angelivisions.com/[lang]/av-ip-switch`, bouton **Créer un raccourci**
 > (`/Applications/AV IP-Switch.app` + alias Finder natif `~/Desktop/AV IP-Switch`),
-> **56 tests** Swift Testing dans **7 suites** réussis, compilation Intel, Apple Silicon
-> et universelle réussie, signature ad-hoc et DMG vérifiés (`hdiutil verify`).
-> Les vérifications visuelles de la v1.4 et les écritures réseau réelles restent à
-> valider manuellement. Voir `PLAN-ACTION-MACOS.md`.
+> onglet **Scan réseaux (Beta)** (Lot 1, sans agent : découverte ICMP non privilégiée +
+> cache ARP, plages CIDR/intervalles, résolution NetBIOS/DNS inverse, tableau triable
+> 8 colonnes, détails et copie IP), **66 tests** Swift Testing dans **8 suites** réussis,
+> compilation Intel, Apple Silicon et universelle réussie, signature ad-hoc et DMG
+> vérifiés (`hdiutil verify`). Les vérifications visuelles et les écritures réseau
+> réelles restent à valider manuellement. Voir `PLAN-ACTION-MACOS.md`.
 
 > **Reprise et historique** : pour l'état complet, l'historique des passes, les
 > empreintes SHA-256 et la checklist de tests, lire
@@ -210,9 +212,10 @@ fonctionne pour développer l'interface et tester les appels réseau.
 ## Tests automatisés
 
 Le projet contient une cible `EasyIPSwitchTests` (Swift Testing) qui couvre la
-validation IPv4, le modèle de carte réseau, l'analyse des résultats de ping, la
-localisation, le consentement aux conditions d'utilisation, la migration des
-préférences et l'installation du raccourci Applications/Bureau. **56 tests**, **7 suites**.
+validation IPv4, le modèle de carte réseau, l'analyse des résultats de ping,
+l'analyse des plages et le moteur **Scan réseaux (Beta)**, la localisation, le
+consentement aux conditions d'utilisation, la migration des préférences et
+l'installation du raccourci Applications/Bureau. **66 tests**, **8 suites**.
 
 Depuis le dossier `mac` (utiliser `--scratch-path` hors volume pCloud si le dépôt
 est synchronisé) :
@@ -329,6 +332,8 @@ mac/
     ├── NetworkReader.swift        # lecture SystemConfiguration
     ├── NetworkWriter.swift        # écriture networksetup + autorisation
     ├── PingRunner.swift           # ping et analyse des résultats
+    ├── ScanRangeParser.swift      # analyse et développement des plages de scan
+    ├── NetworkScanner.swift       # découverte locale sans root (ICMP + ARP + noms)
     ├── SystemSettings.swift       # ouverture des Réglages Réseau macOS
     ├── AdapterCardModel.swift     # état et validation d'une carte
     ├── AppModel.swift             # logique applicative + état raccourci
@@ -336,7 +341,8 @@ mac/
         ├── Components.swift       # boutons, champs, segments, interrupteur
         ├── ContentView.swift      # en-tête, onglets, raccourci, pied de page
         ├── AdapterCardView.swift  # carte réseau
-        └── PingView.swift         # test de ping
+        ├── PingView.swift         # test de ping
+        └── ScanView.swift         # onglet Scan réseaux (Beta)
 ```
 
 ## Liste de vérification sur Mac
@@ -359,6 +365,7 @@ mac/
 - [ ] Le bouton **Tester** d'une carte joint son adresse IPv4 actuelle.
 - [ ] L'onglet ping affiche bien « Tester une adresse IP sur le réseau ».
 - [ ] Le test de ping vers la passerelle répond (autoriser le réseau local si demandé).
+- [ ] L'onglet **Scan réseaux (Beta)** scanne le sous-réseau local, trie les colonnes, affiche les détails (MAC, réponse, TTL, source) et copie l'IP au double-clic / menu contextuel.
 - [ ] Le bouton **Réglages Réseau** ouvre les réglages réseau de macOS.
 - [ ] Le thème clair/sombre est mémorisé.
 - [ ] La fermeture avec modifications en attente propose les trois choix.

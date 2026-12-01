@@ -22,7 +22,7 @@ struct EasyIPSwitchApp: App {
                 .environmentObject(model)
                 .environmentObject(theme)
                 .environmentObject(language)
-                .frame(minWidth: 880, minHeight: 620)
+                .frame(minWidth: 920, minHeight: 620)
                 .onAppear {
                     appDelegate.model = model
                     appDelegate.theme = theme
@@ -77,11 +77,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
             let screenFrame = (window.screen ?? NSScreen.main)?.visibleFrame
                 ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
-            let width = min(1120, max(880, screenFrame.width - 60))
+            let width = min(1120, max(920, screenFrame.width - 60))
             let height = min(880, max(620, screenFrame.height - 60))
 
             window.setContentSize(NSSize(width: width, height: height))
-            window.minSize = NSSize(width: 880, height: 620)
+            window.minSize = NSSize(width: 920, height: 620)
             window.title = AppInfo.productName + " " + AppInfo.versionLabel
             window.center()
 

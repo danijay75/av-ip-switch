@@ -24,6 +24,7 @@ struct AdapterInfo: Identifiable {
     let ip: String
     let mask: String
     let router: String
+    var mac: String = ""
 
     var metaLabel: String {
         if device.isEmpty {
@@ -64,6 +65,7 @@ enum MessageKind {
 enum MainTab {
     case cards
     case ping
+    case scan
 }
 
 struct CardMessage {

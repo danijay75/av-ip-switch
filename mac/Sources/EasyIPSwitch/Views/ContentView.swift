@@ -26,6 +26,12 @@ struct ContentView: View {
                     .allowsHitTesting(model.tab == .ping)
                     .disabled(model.tab != .ping)
                     .accessibilityHidden(model.tab != .ping)
+
+                ScanView()
+                    .opacity(model.tab == .scan ? 1 : 0)
+                    .allowsHitTesting(model.tab == .scan)
+                    .disabled(model.tab != .scan)
+                    .accessibilityHidden(model.tab != .scan)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             StatusBarView()
@@ -127,10 +133,11 @@ struct TabBarView: View {
     @EnvironmentObject private var language: LanguageStore
 
     var body: some View {
-        HStack(spacing: 28) {
+        HStack(spacing: 22) {
             tab(language.t("Cartes réseau"), tab: .cards)
             tab(language.t("Test de ping"), tab: .ping)
-            Spacer()
+            tab(language.t("Scan réseaux (Beta)"), tab: .scan)
+            Spacer(minLength: 12)
             HStack(spacing: 10) {
                 if model.showShortcutButton {
                     FlatButton(
@@ -171,6 +178,8 @@ struct TabBarView: View {
                 Text(title)
                     .font(.system(size: 13.5, weight: model.tab == tab ? .semibold : .regular))
                     .foregroundColor(model.tab == tab ? theme.palette.text : theme.palette.textMuted)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
                     .padding(.vertical, 13)
 
                 Rectangle()

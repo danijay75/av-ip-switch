@@ -34,6 +34,8 @@ struct NetworkReader {
 
             let hardware = (SCNetworkInterfaceGetLocalizedDisplayName(interface) as String?)
                 ?? (device.isEmpty ? L.t("Réseau") : device)
+            let rawMac = (SCNetworkInterfaceGetHardwareAddressString(interface) as String?) ?? ""
+            let mac = IPv4.formatMAC(rawMac)
             let kind: AdapterKind
             if interfaceType == (kSCNetworkInterfaceTypeIEEE80211 as String) {
                 kind = .wifi
@@ -104,7 +106,8 @@ struct NetworkReader {
                 dhcp: dhcp,
                 ip: address,
                 mask: mask,
-                router: router
+                router: router,
+                mac: mac
             ))
         }
 

@@ -79,5 +79,8 @@ enum LocalizationExtras {
         "Copie installée dans /Applications (« {0} ») et raccourci « {1} » mis à jour sur le Bureau.": ["en": "Copy installed in /Applications (“{0}”) and shortcut “{1}” updated on the Desktop.", "de": "Kopie in /Applications installiert („{0}“) und Verknüpfung „{1}“ auf dem Schreibtisch aktualisiert.", "es": "Copia instalada en /Applications («{0}») y acceso directo «{1}» actualizado en el Escritorio."],
         "Copie installée dans /Applications (« {0} ») et raccourci « {1} » déjà à jour sur le Bureau.": ["en": "Copy installed in /Applications (“{0}”) and shortcut “{1}” already up to date on the Desktop.", "de": "Kopie in /Applications installiert („{0}“) und Verknüpfung „{1}“ auf dem Schreibtisch bereits aktuell.", "es": "Copia instalada en /Applications («{0}») y el acceso directo «{1}» ya está al día en el Escritorio."],
         "Erreur macOS inconnue.": ["en": "Unknown macOS error.", "de": "Unbekannter macOS-Fehler.", "es": "Error desconocido de macOS."],
+        "Oui": ["en": "Yes", "de": "Ja", "es": "Sí"],
+        "Non": ["en": "No", "de": "Nein", "es": "No"],
+        "{0} ms": ["en": "{0} ms", "de": "{0} ms", "es": "{0} ms"],
     ]
 }

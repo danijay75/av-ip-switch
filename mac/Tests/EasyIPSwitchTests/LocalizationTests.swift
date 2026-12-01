@@ -131,4 +131,65 @@ struct LocalizationTests {
         #expect(english.contains("All rights reserved"))
         #expect(english.contains("2026"))
     }
+
+    @Test("Onglet et chaînes Scan réseaux (Beta) traduits dans les quatre langues")
+    func scanTabAndTextsAreTranslated() {
+        #expect(L.t("Scan réseaux (Beta)", language: .french) == "Scan réseaux (Beta)")
+        #expect(L.t("Scan réseaux (Beta)", language: .english) == "Network scan (Beta)")
+        #expect(L.t("Scan réseaux (Beta)", language: .german) == "Netzwerk-Scan (Beta)")
+        #expect(L.t("Scan réseaux (Beta)", language: .spanish) == "Escaneo de red (Beta)")
+
+        let scanKeys = [
+            "Scanner le réseau local",
+            "Découvrez les machines connectées, leur adresse et leur système. Les agents ajoutent le DHCP, le pare-feu et les actions à distance.",
+            "Carte réseau / sous-réseau",
+            "Plage à scanner",
+            "ex. 192.168.1.0/24, 192.168.1.50-60",
+            "Scanner",
+            "Arrêter",
+            "Inclure les agents distants",
+            "Disponible avec l'agent AV IP-Switch.",
+            "Toutes les cartes",
+            "Nom",
+            "Serveur DHCP",
+            "Pare-feu",
+            "Système",
+            "Dernière réponse",
+            "Équipement réseau",
+            "Inconnu",
+            "Prêt. Choisissez une plage puis lancez le scan.",
+            "Scan de {0}… {1}/{2}",
+            "Scan terminé : {0} machine(s) trouvée(s).",
+            "Aucune machine trouvée. Vérifiez la plage et le pare-feu.",
+            "Scan arrêté : {0} machine(s) trouvée(s).",
+            "Adresse IP copiée.",
+            "Copier l'adresse IP",
+            "Détails",
+            "Sélectionnez une machine pour voir ses détails.",
+            "Nom : {0}   ·   MAC : {1}   ·   Système : {2}",
+            "Réponse : {0}   ·   TTL : {1}   ·   Source : {2}",
+            "à l'instant",
+            "il y a {0} s",
+            "il y a {0} min",
+            "il y a {0} h",
+            "Saisissez une plage à scanner.",
+            "Préfixe invalide : {0} (0 à 32 attendu).",
+            "La fin de la plage précède son début : {0}.",
+            "Plage trop grande : {0} (maximum 65 536 adresses).",
+            "Trop d'adresses au total (maximum 65 536).",
+            "Plage invalide : {0}",
+            "Cette plage contient {0} adresses. Le scan peut prendre plusieurs minutes. Continuer ?",
+            "Aucune adresse à scanner dans cette plage.",
+            "Le scan a échoué : {0}",
+            "Arrêt du scan…",
+            "Double-cliquez pour copier l'adresse IP.",
+            "Impossible de copier l'adresse IP : {0}"
+        ]
+
+        for language in [AppLanguage.english, .german, .spanish] {
+            for key in scanKeys {
+                #expect(L.t(key, language: language) != key, "Missing \(language.rawValue) translation for \(key)")
+            }
+        }
+    }
 }
