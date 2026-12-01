@@ -2,7 +2,7 @@
 
 Application de changement rapide d’adresse IP pour **Windows** et **macOS**.
 
-Version Windows actuelle : **1.4** (macOS publié : 1.1.3)
+Version Windows actuelle : **1.4** (macOS publié : **1.4**)
 
 Site officiel : <https://angelivisions.com/fr/av-ip-switch>
 
@@ -15,7 +15,7 @@ Site officiel : <https://angelivisions.com/fr/av-ip-switch>
 - Activation et désactivation des cartes.
 - Test de connectivité et onglet de ping.
 - Onglet **Scan réseaux** : sous-réseaux locaux et plages personnalisées, découverte ARP/ICMP, noms NetBIOS/DNS, tableau et détails.
-- Bouton **Créer un raccourci** : copie l’application dans `Documents` et crée ou met à jour le raccourci sur le Bureau.
+- Bouton **Créer un raccourci** : copie l’application dans `Documents` (Windows) ou `/Applications` (macOS) et crée ou met à jour le raccourci sur le Bureau.
 - Interface responsive et thèmes clair/sombre.
 - Interface en **français, anglais, allemand et espagnol**, changeable sans redémarrage.
 - Acceptation en un clic des conditions d’utilisation et de la notice RGPD au lancement (mémorisée après acceptation).

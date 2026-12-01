@@ -7,7 +7,7 @@ Document de passation entre l'instance Antigravity Windows et l'instance Antigra
 > Toutes les étapes macOS v1.4 ont été implémentées, testées (**56 tests / 7 suites**), compilées (Intel, Apple Silicon, Universelle), publiées dans la release GitHub [`v1.4-macos`](https://github.com/danijay75/av-ip-switch/releases/tag/v1.4-macos) et poussées sur `danijay75/angelivisions` (`65dbda3`). Voir la **[section 7 (Compte rendu de retour vers Windows)](#7-compte-rendu-de-retour-vers-windows-29-novembre-2026)** pour le détail complet et les actions restantes côté Windows.
 
 > [!IMPORTANT]
-> **Règle de périmètre** : depuis Windows, ne jamais intervenir sur `mac/` (`AGENTS.md`). Depuis Windows, la seule action restante pour finaliser la v1.4 est de synchroniser les dépôts locaux (`git pull`) et de lancer le déploiement en production du site web (`.\.agent\deploy.ps1`).
+> **Règle de périmètre** : depuis Windows, ne jamais intervenir sur `mac/` (`AGENTS.md`). **Vérifié et clos le 1er décembre 2026** : les dépôts locaux sont synchronisés et la v1.4 (Windows + macOS) est en production et vérifiée en ligne sur `angelivisions.com` (déploiement incluant `65dbda3`).
 
 ---
 
@@ -49,7 +49,7 @@ Mets d'abord à jour les dépôts locaux (`git pull` dans `av-ip-switch` et dans
 - **Dépôt GitHub `danijay75/angelivisions` (`main`, commit `65dbda3`)** :
   - `windowsVersion`: `"1.4"` (téléchargements dans `public/downloads/av-ip-switch/`)
   - `macVersion`: `"1.4"` (DMG macOS `1.4` ajoutés dans `public/downloads/av-ip-switch/`, `SHA256SUMS.txt`, `av-ip-switch-landing.tsx`, `seo.ts` et `content.ts` mis à jour ; les anciens DMG 1.1.3 restent conservés dans `public/downloads/easy-ip-switch/`).
-  - **Déploiement production** : à exécuter depuis Windows (`git pull && .\.agent\deploy.ps1`).
+  - **Déploiement production** : **en ligne et vérifié le 1er décembre 2026** (déploiement incluant `65dbda3`).
 
 ### Dossier `mac/`
 - Porté en **`AV IP-Switch` v1.4** sur le Mac dédié (commit `44e8402`). Ne pas modifier `mac/` depuis Windows.
@@ -301,25 +301,17 @@ Travail exécuté sur le Mac dédié (Apple Silicon `arm64`, macOS `26.6.2` `25G
 
 ### 7.4 Reste à faire côté Windows (et chantiers ultérieurs)
 
-#### À exécuter maintenant depuis le poste Windows
-1. **Synchroniser les dépôts locaux** :
-   ```powershell
-   # Dans le dossier AV IP-Switch
-   git pull
-
-   # Dans le dossier du site web angelivisions
-   git pull
-   ```
-2. **Déployer `angelivisions` en production** (le Mac ne possède pas l'accès SSH / script de déploiement Windows) :
-   ```powershell
-   .\.agent\deploy.ps1
-   ```
-3. **Vérifier le site en ligne après déploiement** :
-   - HTTP 200 et mention `Windows 1.4 · macOS 1.4` sur `https://angelivisions.com/fr/av-ip-switch`, `/en/av-ip-switch`, `/de/av-ip-switch` et `/es/av-ip-switch`.
-   - Téléchargement fonctionnel de :
-     - `https://angelivisions.com/downloads/av-ip-switch/av-ip-switch-1.4-macos-intel.dmg`
-     - `https://angelivisions.com/downloads/av-ip-switch/av-ip-switch-1.4-macos-apple-silicon.dmg`
-     - `https://angelivisions.com/downloads/av-ip-switch/SHA256SUMS.txt`
+#### Clôture des vérifications côté Windows (effectué le 1er décembre 2026)
+- [x] **Synchronisation des dépôts locaux** : `AV IP-Switch` (`f44ac4b`) et `angelivisions` (`446af7c`, incluant `65dbda3`) alignés sur `origin/main`.
+- [x] **Mise en production de `angelivisions`** : v1.4 (Windows + macOS) déjà déployée sur le VPS (`deploy.ps1` non relancé afin de préserver les modifications locales en cours pour `av-x-scaler`).
+- [x] **Vérifications en ligne effectuées (`curl.exe`)** :
+  - `https://angelivisions.com/{fr,en,de,es}/av-ip-switch` : **HTTP 200** sur les 4 langues avec mention `Windows 1.4` et `macOS 1.4` (aucune mention `macOS 1.1.3`).
+  - `https://angelivisions.com/downloads/av-ip-switch/av-ip-switch-1.4-macos-intel.dmg` : **HTTP 200** (`1 343 508` octets).
+  - `https://angelivisions.com/downloads/av-ip-switch/av-ip-switch-1.4-macos-apple-silicon.dmg` : **HTTP 200** (`1 307 003` octets).
+  - `https://angelivisions.com/downloads/av-ip-switch/av-ip-switch-1.4-macos-universal.dmg` : **HTTP 200** (`1 902 179` octets).
+  - `https://angelivisions.com/downloads/av-ip-switch/av-ip-switch-1.4-windows.exe` : **HTTP 200** (`335 360` octets).
+  - `https://angelivisions.com/downloads/av-ip-switch/SHA256SUMS.txt` : **HTTP 200** (`504` octets, empreintes Windows `1.4` + 3 DMG macOS `1.4` exactes).
+  - Release GitHub [`v1.4-macos`](https://github.com/danijay75/av-ip-switch/releases/tag/v1.4-macos) vérifiée (`AV IP-Switch v1.4 (macOS)`).
 
 #### Chantiers ultérieurs non inclus dans la v1.4
 - **Validation manuelle finale sur Mac** (`mac/PLAN-ACTION-MACOS.md`) : contrôle visuel complet des 4 langues, clic réel sur **Créer un raccourci** vers `/Applications`, tests d'écriture réseau réels (`networksetup`) et test sur Mac Intel physique.
