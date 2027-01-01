@@ -2,7 +2,7 @@
 
 Application de changement rapide d’adresse IP pour **Windows** et **macOS**.
 
-Version Windows actuelle : **1.5** (macOS publié : **1.4**)
+Version Windows actuelle : **1.5** (macOS publié : **1.5**)
 
 Site officiel : <https://angelivisions.com/fr/av-ip-switch>
 

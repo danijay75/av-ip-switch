@@ -12,6 +12,8 @@ struct ScanView: View {
     @State private var rangeText = ""
     @State private var rangeAuto = true
     @State private var rangeInvalid = false
+    @State private var showSuggestions = false
+    @State private var chevronHover = false
 
     @State private var hosts: [ScanHost] = []
     @State private var selectedHostIP: String?
@@ -33,6 +35,103 @@ struct ScanView: View {
 
     private let clockTimer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
     private let dash = "—"
+    private let adapterColumnWidth: CGFloat = 230
+
+    // MARK: - Helpers statiques testables
+
+    static func buildSuggestions(selectedRanges: [String]) -> [String] {
+        var items: [String] = []
+        var seen = Set<String>()
+
+        func appendUnique(_ value: String) {
+            let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { return }
+            let key = trimmed.lowercased()
+            if seen.insert(key).inserted {
+                items.append(trimmed)
+            }
+        }
+
+        appendUnique("192.168.0")
+        if !selectedRanges.isEmpty {
+            let joined = selectedRanges.joined(separator: ", ")
+            appendUnique(joined)
+        }
+        for preset in ["192.168", "192", "10", "172.16-172.31", "169.254", "2", "0-255"] {
+            appendUnique(preset)
+        }
+        return items
+    }
+
+    static func rangePreviewText(for text: String, language: AppLanguage) -> String {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty {
+            return L.t("Saisissez un préfixe (192), un intervalle (0-255) ou un CIDR.", language: language)
+        }
+
+        let parsed = ScanRangeParser.parse(trimmed)
+        if !parsed.ok {
+            return L.f("Plage incomplète ou invalide : {0}", language: language, [parsed.token])
+        }
+
+        let merged = ScanRangeParser.merge(parsed.ranges)
+        let total = ScanRangeParser.totalCount(merged)
+        let smart = total > ScanRangeParser.fullActiveThreshold
+
+        let bounds: String
+        if merged.count == 1 && merged[0].start == merged[0].end {
+            bounds = IPv4.format(merged[0].start)
+        } else if merged.count == 1 {
+            bounds = "\(IPv4.format(merged[0].start)) \u{2013} \(IPv4.format(merged[0].end))"
+        } else {
+            bounds = "\(IPv4.format(merged[0].start)) \u{2013} \(IPv4.format(merged[0].end)) (+\(merged.count - 1))"
+        }
+
+        let countFormatted = L.groupedNumber(total, language: language)
+        let countText = total == 1
+            ? L.f("{0} adresse", language: language, [countFormatted])
+            : L.f("{0} adresses", language: language, [countFormatted])
+        let modeText = L.t(smart ? "Scan intelligent" : "Scan complet", language: language)
+
+        return L.f("{0} — {1} ({2})", language: language, [bounds, countText, modeText])
+    }
+
+    static func sourceLabel(_ host: ScanHost, language: AppLanguage) -> String {
+        var labels: [String] = []
+        if host.arp || host.sources.contains(.arp) {
+            labels.append("ARP")
+        }
+        if host.icmp || host.sources.contains(.icmp) {
+            labels.append("ICMP")
+        }
+        if host.sources.contains(.arpCache) {
+            labels.append(L.t("Cache ARP", language: language))
+        }
+        if host.sources.contains(.mdns) {
+            labels.append("mDNS")
+        }
+        if host.sources.contains(.ssdp) {
+            labels.append("SSDP")
+        }
+        if host.sources.contains(.wsDiscovery) {
+            labels.append("WS-Discovery")
+        }
+        if host.sources.contains(.artNet) {
+            labels.append("Art-Net")
+        }
+        if host.sources.contains(.netBios) {
+            labels.append("NetBIOS")
+        }
+        if host.sources.contains(.passive) {
+            labels.append(L.t("Passif", language: language))
+        }
+        if labels.isEmpty {
+            return "ICMP"
+        }
+        return labels.joined(separator: " + ")
+    }
+
+    // MARK: - Corps de vue
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -49,8 +148,11 @@ struct ScanView: View {
                 controlsRow
                     .padding(.top, 16)
 
+                rangePreviewRow
+                    .padding(.top, 5)
+
                 agentsAndStatusRow
-                    .padding(.top, 10)
+                    .padding(.top, 8)
 
                 progressBar
                     .padding(.top, 6)
@@ -105,41 +207,14 @@ struct ScanView: View {
 
                 adapterMenu
             }
-            .frame(minWidth: 190, maxWidth: 260)
+            .frame(width: adapterColumnWidth)
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(language.t("Plage à scanner"))
                     .font(.system(size: 12))
                     .foregroundColor(theme.palette.textMuted)
 
-                TextField(
-                    language.t("ex. 192.168.1.0/24, 192.168.1.50-60"),
-                    text: rangeBinding
-                )
-                .textFieldStyle(.plain)
-                .font(.system(size: 13, design: .monospaced))
-                .foregroundColor(theme.palette.text)
-                .padding(.horizontal, 12)
-                .frame(height: 36)
-                .background(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(theme.palette.surfaceSunken)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .stroke(
-                            rangeInvalid ? theme.palette.danger : theme.palette.border,
-                            lineWidth: rangeInvalid ? 1.6 : 1
-                        )
-                )
-                .shadow(color: rangeInvalid ? theme.palette.danger.opacity(0.18) : .clear, radius: 4)
-                .disabled(busy)
-                .opacity(busy ? 0.6 : 1)
-                .onSubmit {
-                    if !busy {
-                        startScan()
-                    }
-                }
+                rangeField
             }
             .frame(maxWidth: .infinity)
 
@@ -151,6 +226,97 @@ struct ScanView: View {
                 stopScan()
             }
         }
+    }
+
+    private var rangeField: some View {
+        HStack(spacing: 0) {
+            TextField(
+                language.t("ex. 192, 192.168, 0-255, 192.168.1.0/24"),
+                text: rangeBinding
+            )
+            .textFieldStyle(.plain)
+            .font(.system(size: 13, design: .monospaced))
+            .foregroundColor(theme.palette.text)
+            .padding(.leading, 12)
+            .padding(.trailing, 4)
+            .onSubmit {
+                if !busy {
+                    startScan()
+                }
+            }
+
+            Button {
+                guard !busy else { return }
+                showSuggestions.toggle()
+            } label: {
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundColor(chevronHover && !busy ? theme.palette.accent : theme.palette.textFaint)
+                    .frame(width: 28, height: 34)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(busy)
+            .onHover { chevronHover = $0 }
+            .popover(isPresented: $showSuggestions, attachmentAnchor: .rect(.bounds), arrowEdge: .bottom) {
+                suggestionsPopover
+            }
+        }
+        .frame(height: 36)
+        .background(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(theme.palette.surfaceSunken)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .stroke(
+                    rangeInvalid ? theme.palette.danger : theme.palette.border,
+                    lineWidth: rangeInvalid ? 1.6 : 1
+                )
+        )
+        .shadow(color: rangeInvalid ? theme.palette.danger.opacity(0.18) : .clear, radius: 4)
+        .disabled(busy)
+        .opacity(busy ? 0.6 : 1)
+    }
+
+    private var suggestionsPopover: some View {
+        let items = Self.buildSuggestions(selectedRanges: selectedChoice?.cidrs ?? [])
+        return VStack(alignment: .leading, spacing: 2) {
+            ForEach(items, id: \.self) { value in
+                SuggestionRow(value: value, isDark: theme.isDark, palette: theme.palette) {
+                    rangeText = value
+                    rangeAuto = false
+                    rangeInvalid = false
+                    showSuggestions = false
+                    if statusKind == .error {
+                        setStatus(language.t("Prêt. Choisissez une plage puis lancez le scan."), .info)
+                    }
+                }
+            }
+        }
+        .padding(6)
+        .frame(minWidth: 190, alignment: .leading)
+        .background(theme.palette.surface)
+        .overlay(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .stroke(theme.palette.border, lineWidth: 1)
+        )
+        .preferredColorScheme(theme.isDark ? .dark : .light)
+    }
+
+    private var rangePreviewRow: some View {
+        HStack(spacing: 12) {
+            Color.clear
+                .frame(width: adapterColumnWidth, height: 1)
+
+            Text(Self.rangePreviewText(for: rangeText, language: language.current))
+                .font(.system(size: 11.5))
+                .foregroundColor(theme.palette.textMuted)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(height: 16)
     }
 
     private var rangeBinding: Binding<String> {
@@ -404,7 +570,7 @@ struct ScanView: View {
 
                 let response = host.rttMs >= 0 ? language.f("{0} ms", host.rttMs) : dash
                 let ttl = host.ttl > 0 ? String(host.ttl) : dash
-                Text(language.f("Réponse : {0}   ·   TTL : {1}   ·   Source : {2}", response, ttl, sourceLabel(host)))
+                Text(language.f("Réponse : {0}   ·   TTL : {1}   ·   Source : {2}", response, ttl, Self.sourceLabel(host, language: language.current)))
                     .font(.system(size: 12))
                     .foregroundColor(theme.palette.textMuted)
                     .lineLimit(1)
@@ -430,32 +596,41 @@ struct ScanView: View {
         return hosts.first(where: { $0.ip == ip })
     }
 
+    private func selectedAdapters() -> [AdapterInfo] {
+        let all = model.cards.map(\.info)
+        let key = selectedChoiceKey
+        if key.isEmpty {
+            return all
+        }
+        return all.filter { $0.serviceName.caseInsensitiveCompare(key) == .orderedSame }
+    }
+
     private func syncAdapters() {
         guard !busy else { return }
 
         let infos = model.cards.map(\.info)
         var next: [AdapterChoice] = []
-        var allCIDRs: [String] = []
-        var seenCIDRs = Set<String>()
+        var allRanges: [String] = []
+        var seenRanges = Set<String>()
 
         for info in infos {
             guard info.enabled, !info.ip.isEmpty else { continue }
-            let cidr = NetworkScanner.toCIDR(ip: info.ip, mask: info.mask)
-            guard !cidr.isEmpty else { continue }
-            if seenCIDRs.insert(cidr.lowercased()).inserted {
-                allCIDRs.append(cidr)
+            let defaultRange = ScanRangeParser.formatDefaultRange(ip: info.ip, mask: info.mask, includeApipa: true)
+            guard !defaultRange.isEmpty else { continue }
+            if seenRanges.insert(defaultRange.lowercased()).inserted {
+                allRanges.append(defaultRange)
             }
             next.append(AdapterChoice(
                 key: info.serviceName,
                 display: "\(info.serviceName)  —  \(info.ip)",
-                cidrs: [cidr]
+                cidrs: [defaultRange]
             ))
         }
 
-        let allTitle = allCIDRs.isEmpty
+        let allTitle = allRanges.isEmpty
             ? language.t("Toutes les cartes")
-            : "\(language.t("Toutes les cartes")) (\(allCIDRs.count))"
-        next.insert(AdapterChoice(key: "", display: allTitle, cidrs: allCIDRs), at: 0)
+            : "\(language.t("Toutes les cartes")) (\(allRanges.count))"
+        next.insert(AdapterChoice(key: "", display: allTitle, cidrs: allRanges), at: 0)
 
         choices = next
         if !choices.contains(where: { $0.key == selectedChoiceKey }) {
@@ -480,46 +655,40 @@ struct ScanView: View {
             return
         }
 
-        let rawCount = parsed.ranges.reduce(Int64(0)) { $0 + $1.count }
-        if rawCount > Int64(ScanRangeParser.warningThreshold) {
-            let alert = NSAlert()
-            alert.alertStyle = .warning
-            alert.messageText = AppInfo.productName
-            alert.informativeText = language.f(
-                "Cette plage contient {0} adresses. Le scan peut prendre plusieurs minutes. Continuer ?",
-                Int(rawCount)
-            )
-            alert.addButton(withTitle: language.t("Oui"))
-            alert.addButton(withTitle: language.t("Non"))
-            if alert.runModal() != .alertFirstButtonReturn {
-                return
-            }
-        }
-
-        let addresses = ScanRangeParser.expand(parsed.ranges)
-        guard !addresses.isEmpty else {
+        let merged = ScanRangeParser.merge(parsed.ranges)
+        guard !merged.isEmpty else {
             setStatus(language.t("Aucune adresse à scanner dans cette plage."), .error)
             return
         }
 
+        let totalAddresses = ScanRangeParser.totalCount(merged)
+        let smartMode = totalAddresses > ScanRangeParser.fullActiveThreshold
+
         rangeInvalid = false
-        scanSummary = shorten(rangeText.trimmingCharacters(in: .whitespacesAndNewlines), maxLength: 48)
+        showSuggestions = false
+        scanSummary = shorten(rangeText.trimmingCharacters(in: .whitespacesAndNewlines), maxLength: 38)
         hosts.removeAll()
         selectedHostIP = nil
         progressDone = 0
-        progressTotal = addresses.count
+        progressTotal = smartMode ? 1 : Int(min(Int64(Int.max), totalAddresses))
         lastProgressUpdate = .distantPast
         busy = true
         stopping = false
-        setStatus(language.f("Scan de {0}… {1}/{2}", scanSummary, 0, addresses.count), .info)
+        setStatus(
+            smartMode
+                ? language.f("Découverte locale de {0}… {1} machine(s)", scanSummary, 0)
+                : language.f("Scan de {0}… {1}/{2} · {3} machine(s)", scanSummary, 0, progressTotal, 0),
+            .info
+        )
 
-        let subnets = NetworkScanner.localSubnets(from: model.cards.map(\.info))
+        let subnets = NetworkScanner.localSubnets(from: selectedAdapters(), includeApipa: true)
         let request = ScanRequest(
-            addresses: addresses,
+            addresses: [],
+            ranges: merged,
             subnets: subnets,
             resolveNames: true,
-            timeoutMs: 500,
-            concurrency: 48
+            timeoutMs: 300,
+            concurrency: 64
         )
 
         scanGeneration &+= 1
@@ -534,10 +703,10 @@ struct ScanView: View {
                         upsertHost(host)
                     }
                 },
-                onProgress: { done, total in
+                onProgress: { progress in
                     Task { @MainActor in
                         guard generation == scanGeneration else { return }
-                        updateProgress(done: done, total: total)
+                        updateProgress(progress)
                     }
                 }
             )
@@ -552,28 +721,39 @@ struct ScanView: View {
     private func stopScan() {
         guard busy, !stopping else { return }
         stopping = true
+        showSuggestions = false
         scanTask?.cancel()
         setStatus(language.t("Arrêt du scan…"), .info)
     }
 
     private func upsertHost(_ host: ScanHost) {
         if let idx = hosts.firstIndex(where: { $0.ip == host.ip }) {
-            hosts[idx] = host
+            hosts[idx].merge(from: host)
         } else {
             hosts.append(host)
         }
     }
 
-    private func updateProgress(done: Int, total: Int) {
+    private func updateProgress(_ progress: ScanProgress) {
         guard busy else { return }
-        progressDone = done
-        progressTotal = total
+        progressDone = progress.done
+        progressTotal = max(1, progress.total)
 
         let now = Date()
-        if now.timeIntervalSince(lastProgressUpdate) >= 0.12 || done >= total {
+        if now.timeIntervalSince(lastProgressUpdate) >= 0.15 || progress.done >= progress.total {
             lastProgressUpdate = now
             if !stopping {
-                setStatus(language.f("Scan de {0}… {1}/{2}", scanSummary, done, total), .info)
+                let found = max(hosts.count, progress.found)
+                let message: String
+                switch progress.phase {
+                case .discovering:
+                    message = language.f("Découverte locale de {0}… {1} machine(s)", scanSummary, found)
+                case .probingSubnets:
+                    message = language.f("Recherche des sous-réseaux dans {0}… {1}/{2} · {3} machine(s)", scanSummary, progress.done, progress.total, found)
+                case .scanning:
+                    message = language.f("Scan de {0}… {1}/{2} · {3} machine(s)", scanSummary, progress.done, progress.total, found)
+                }
+                setStatus(message, .info)
             }
         }
     }
@@ -688,17 +868,7 @@ struct ScanView: View {
     private func buildTooltip(_ host: ScanHost) -> String {
         let response = host.rttMs >= 0 ? language.f("{0} ms", host.rttMs) : language.t("Aucune réponse")
         let ttl = host.ttl > 0 ? String(host.ttl) : dash
-        return language.f("Réponse : {0}   ·   TTL : {1}   ·   Source : {2}", response, ttl, sourceLabel(host))
-    }
-
-    private func sourceLabel(_ host: ScanHost) -> String {
-        if host.arp && host.icmp {
-            return "ARP + ICMP"
-        }
-        if host.arp {
-            return "ARP"
-        }
-        return "ICMP"
+        return language.f("Réponse : {0}   ·   TTL : {1}   ·   Source : {2}", response, ttl, Self.sourceLabel(host, language: language.current))
     }
 
     private func copyIP(_ ip: String) {
@@ -724,6 +894,33 @@ struct ScanView: View {
         guard text.count > maxLength else { return text }
         let idx = text.index(text.startIndex, offsetBy: max(0, maxLength - 1))
         return String(text[..<idx]) + "…"
+    }
+}
+
+private struct SuggestionRow: View {
+    let value: String
+    let isDark: Bool
+    let palette: Palette
+    let action: () -> Void
+
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Text(value)
+                .font(.system(size: 13, design: .monospaced))
+                .foregroundColor(isDark ? Color.white : palette.text)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(hovering ? palette.accentSoft : Color.clear)
+                )
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
     }
 }
 

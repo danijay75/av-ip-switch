@@ -8,7 +8,7 @@ EXECUTABLE="EasyIPSwitch"
 MIN_MACOS="12.0"
 BUILD_DIR="$ROOT/build"
 DIST_DIR="$ROOT/dist"
-VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$ROOT/Info.plist" 2>/dev/null || echo '1.4')"
+VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$ROOT/Info.plist" 2>/dev/null || echo '1.5')"
 APP_NAME="$APP_BASENAME v$VERSION"
 
 UNIVERSAL=0
@@ -26,7 +26,29 @@ if ! xcode-select -p >/dev/null 2>&1; then
     exit 1
 fi
 
-SDK="$(xcrun --show-sdk-path --sdk macosx)"
+DEVELOPER_DIR_PATH="$(xcode-select -p)"
+if [ -n "${SDKROOT:-}" ] && [ -d "$SDKROOT" ]; then
+    SDK="$SDKROOT"
+else
+    SDK="$(xcrun --show-sdk-path --sdk macosx)"
+    REAL_SDK="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$SDK" 2>/dev/null || echo "$SDK")"
+    if [[ "$REAL_SDK" == *"/MacOSX27"* ]] \
+       && [ ! -f "$DEVELOPER_DIR_PATH/usr/lib/swift/host/plugins/libSwiftUIMacros.dylib" ] \
+       && [ -d "$DEVELOPER_DIR_PATH/SDKs/MacOSX26.sdk" ]; then
+        SDK="$DEVELOPER_DIR_PATH/SDKs/MacOSX26.sdk"
+        echo "Info : SDK par défaut MacOSX27 sans SwiftUIMacros détecté — utilisation de $SDK"
+    fi
+fi
+
+# CLT 27.x ne fournit plus les tranches x86_64 des bibliothèques
+# libswiftCompatibility*.a ; macOS 14.0+ n'en a plus besoin.
+MIN_MACOS_X86_64="$MIN_MACOS"
+COMPAT_ARCHS="$(/usr/bin/lipo -archs "$DEVELOPER_DIR_PATH/usr/lib/swift/macosx/libswiftCompatibility56.a" 2>/dev/null || true)"
+if [[ "$COMPAT_ARCHS" != *"x86_64"* ]]; then
+    MIN_MACOS_X86_64="14.0"
+    echo "Info : libswiftCompatibility56.a sans tranche x86_64 — cible Intel fixée à macOS $MIN_MACOS_X86_64+ (Apple Silicon reste macOS $MIN_MACOS+)."
+fi
+
 SWIFTC="$(xcrun --find swiftc)"
 
 echo "Compilation de $APP_NAME"
@@ -53,9 +75,13 @@ build_arch() {
     local label="$2"
     local slug="$3"
     local output="$BUILD_DIR/$arch/$EXECUTABLE"
+    local target_min_macos="$MIN_MACOS"
+    if [ "$arch" = "x86_64" ]; then
+        target_min_macos="$MIN_MACOS_X86_64"
+    fi
 
     echo ""
-    echo "→ Compilation $label ($arch)…"
+    echo "→ Compilation $label ($arch, macOS $target_min_macos+)…"
     mkdir -p "$BUILD_DIR/$arch"
 
     "$SWIFTC" \
@@ -66,7 +92,7 @@ build_arch() {
         -O \
         -whole-module-optimization \
         -sdk "$SDK" \
-        -target "$arch-apple-macosx$MIN_MACOS" \
+        -target "$arch-apple-macosx$target_min_macos" \
         -framework SwiftUI \
         -framework AppKit \
         -framework SystemConfiguration \
@@ -89,6 +115,10 @@ assemble_app() {
     cp "$binary" "$app/Contents/MacOS/$EXECUTABLE"
     chmod +x "$app/Contents/MacOS/$EXECUTABLE"
     cp "$ROOT/Info.plist" "$app/Contents/Info.plist"
+
+    if [ "$slug" = "intel" ] && [ "$MIN_MACOS_X86_64" != "$MIN_MACOS" ]; then
+        /usr/libexec/PlistBuddy -c "Set :LSMinimumSystemVersion $MIN_MACOS_X86_64" "$app/Contents/Info.plist"
+    fi
 
     if [ -f "$ROOT/assets/AppIcon.icns" ]; then
         cp "$ROOT/assets/AppIcon.icns" "$app/Contents/Resources/AppIcon.icns"
@@ -172,6 +202,13 @@ EOF
     /usr/bin/xattr -cr "$installer" 2>/dev/null || true
     /usr/bin/codesign --force --deep --sign - "$installer" >/dev/null 2>&1
 
+    local reqLine="macOS $MIN_MACOS ou plus récent."
+    if [ "$slug" = "intel" ] && [ "$MIN_MACOS_X86_64" != "$MIN_MACOS" ]; then
+        reqLine="macOS $MIN_MACOS_X86_64 ou plus récent."
+    elif [ "$slug" = "universal" ] && [ "$MIN_MACOS_X86_64" != "$MIN_MACOS" ]; then
+        reqLine="macOS $MIN_MACOS+ (Apple Silicon) / macOS $MIN_MACOS_X86_64+ (Intel)."
+    fi
+
     cat > "$staging/Lisez-moi.txt" <<EOF
 $APP_NAME ($label)
 
@@ -190,7 +227,7 @@ fixe dans le DMG ne peut pas faire.
 Si macOS refuse l'ouverture (application téléchargée) :
 clic droit sur l'application, puis « Ouvrir ».
 
-Aucune dépendance externe. macOS 12 ou plus récent.
+Aucune dépendance externe. $reqLine
 EOF
 
     rm -f "$dmg"

@@ -1,20 +1,21 @@
 # AV IP-Switch pour macOS
 
-Portage natif SwiftUI de l'application Windows **AV IP-Switch v1.4** (anciennement *Easy IP-Switch*).
-Version macOS : **v1.4**. Même interface, mêmes règles de validation,
+Portage natif SwiftUI de l'application Windows **AV IP-Switch v1.5** (anciennement *Easy IP-Switch*).
+Version macOS : **v1.5**. Même interface, mêmes règles de validation,
 adaptées aux services réseau de macOS.
 
-> **État vérifié le 1er décembre 2026** (macOS 26.6.2, Apple Silicon, Swift 6.3.3) :
-> renommage complet en **AV IP-Switch v1.4**, migration sans perte des préférences
-> `EasyIPSwitch.*` → `AVIPSwitch.*`, lien pied de page localisé
-> `https://www.angelivisions.com/[lang]/av-ip-switch`, bouton **Créer un raccourci**
-> (`/Applications/AV IP-Switch.app` + alias Finder natif `~/Desktop/AV IP-Switch`),
-> onglet **Scan réseaux (Beta)** (Lot 1, sans agent : découverte ICMP non privilégiée +
-> cache ARP, plages CIDR/intervalles, résolution NetBIOS/DNS inverse, tableau triable
-> 8 colonnes, détails et copie IP), **66 tests** Swift Testing dans **8 suites** réussis,
-> compilation Intel, Apple Silicon et universelle réussie, signature ad-hoc et DMG
-> vérifiés (`hdiutil verify`). Les vérifications visuelles et les écritures réseau
-> réelles restent à valider manuellement. Voir `PLAN-ACTION-MACOS.md`.
+> **État vérifié le 1er janvier 2027** (macOS 27.3.1, Apple Silicon, Swift 6.4.4,
+> Command Line Tools 27.3 avec auto-sélection de `MacOSX26.5.sdk`) :
+> **AV IP-Switch v1.5** avec refonte complète de **Scan réseaux (Beta)** (préfixes
+> courts `192`/`192.168`, plages libres jusqu'à `0-255`, CIDR partiels/larges,
+> découverte locale multi-protocoles sans root via `LocalDiscovery.swift` : cache ARP,
+> mDNS, SSDP, WS-Discovery, Art-Net, NetBIOS broadcast, moteur hybride asynchrone
+> *Scan complet* / *Scan intelligent*, menu de suggestions démarrant par `192.168.0`
+> lisible clair/sombre et aperçu en direct), **74 tests** Swift Testing dans **8 suites**
+> réussis, compilation Intel (`macOS 14.0+` sous CLT 27.3), Apple Silicon (`macOS 12.0+`)
+> et universelle réussie, signature ad-hoc et DMG vérifiés (`hdiutil verify`).
+> Les vérifications visuelles et les écritures réseau réelles restent à valider
+> manuellement. Voir `PLAN-ACTION-MACOS.md`.
 
 > **Reprise et historique** : pour l'état complet, l'historique des passes, les
 > empreintes SHA-256 et la checklist de tests, lire
@@ -25,12 +26,12 @@ adaptées aux services réseau de macOS.
 Dépôt GitHub : <https://github.com/danijay75/av-ip-switch>  
 Page produit : <https://www.angelivisions.com/fr/av-ip-switch>
 
-Trois DMG (et trois archives ZIP + `SHA256SUMS.txt`) sont générés pour la version **1.4** :
-Intel, Apple Silicon et universel.
+Trois DMG (et trois archives ZIP + `SHA256SUMS.txt`) sont générés pour la version **1.5** :
+Intel (`macOS 14.0+` sous CLT 27.3), Apple Silicon (`macOS 12.0+`) et universel.
 
 ## Prérequis
 
-- macOS 12 (Monterey) ou plus récent.
+- macOS 12 (Monterey) ou plus récent sur Apple Silicon ; macOS 14 (Sonoma) ou plus récent sur Intel pour le build produit avec Command Line Tools 27.3.
 - Xcode 14.2 ou plus récent (Xcode 15 recommandé), ou au minimum les
   **Xcode Command Line Tools** :
   ```bash
@@ -55,12 +56,12 @@ bash scripts/build-mac.sh
 Le script produit :
 
 ```
-mac/dist/AV IP-Switch v1.4 (Intel).app
-mac/dist/AV IP-Switch v1.4 (Apple Silicon).app
-mac/dist/av-ip-switch-1.4-macos-intel.dmg
-mac/dist/av-ip-switch-1.4-macos-apple-silicon.dmg
-mac/dist/av-ip-switch-1.4-macos-intel.zip
-mac/dist/av-ip-switch-1.4-macos-apple-silicon.zip
+mac/dist/AV IP-Switch v1.5 (Intel).app
+mac/dist/AV IP-Switch v1.5 (Apple Silicon).app
+mac/dist/av-ip-switch-1.5-macos-intel.dmg
+mac/dist/av-ip-switch-1.5-macos-apple-silicon.dmg
+mac/dist/av-ip-switch-1.5-macos-intel.zip
+mac/dist/av-ip-switch-1.5-macos-apple-silicon.zip
 mac/dist/SHA256SUMS.txt
 ```
 
@@ -77,8 +78,8 @@ Version universelle facultative (un seul binaire Intel + Apple Silicon) :
 bash scripts/build-mac.sh --universal
 ```
 
-Cela ajoute `AV IP-Switch v1.4 (Universelle).app`, `av-ip-switch-1.4-macos-universal.zip`,
-`av-ip-switch-1.4-macos-universal.dmg` et met à jour `SHA256SUMS.txt`.
+Cela ajoute `AV IP-Switch v1.5 (Universelle).app`, `av-ip-switch-1.5-macos-universal.zip`,
+`av-ip-switch-1.5-macos-universal.dmg` et met à jour `SHA256SUMS.txt`.
 
 ## Installer depuis un DMG
 
@@ -99,10 +100,10 @@ Deux méthodes sont disponibles :
    `/Applications/AV IP-Switch.app` via `ditto` (avec demande d'autorisation
    administrateur si `/Applications` n'est pas accessible en écriture) et crée
    un **alias Finder natif** `~/Desktop/AV IP-Switch`. Le bouton disparaît
-   automatiquement dès que la copie `1.4` et un raccourci valide existent (avec
+   automatiquement dès que la copie `1.5` et un raccourci valide existent (avec
    repli *fail-open* si l'accès au Bureau est refusé ou indisponible, et sans
    solliciter `~/Desktop` au démarrage si `/Applications/AV IP-Switch.app` n'est
-   pas encore en version `1.4`).
+   pas encore en version `1.5`).
 2. **Depuis le DMG** : double-cliquer sur **Installer sur le Bureau** : l'application
    est copiée dans `/Applications/AV IP-Switch.app` et un lien est créé sur le
    Bureau du compte connecté.
@@ -141,7 +142,7 @@ message, car la signature ad-hoc ne remplace pas une signature Developer ID.
 Utiliser **clic droit → Ouvrir**, ou retirer l'attribut de quarantaine :
 
 ```bash
-xattr -dr com.apple.quarantine "AV IP-Switch v1.4 (Apple Silicon).app"
+xattr -dr com.apple.quarantine "AV IP-Switch v1.5 (Apple Silicon).app"
 ```
 
 ## Langues
@@ -215,7 +216,7 @@ Le projet contient une cible `EasyIPSwitchTests` (Swift Testing) qui couvre la
 validation IPv4, le modèle de carte réseau, l'analyse des résultats de ping,
 l'analyse des plages et le moteur **Scan réseaux (Beta)**, la localisation, le
 consentement aux conditions d'utilisation, la migration des préférences et
-l'installation du raccourci Applications/Bureau. **66 tests**, **8 suites**.
+l'installation du raccourci Applications/Bureau. **74 tests**, **8 suites**.
 
 Depuis le dossier `mac` (utiliser `--scratch-path` hors volume pCloud si le dépôt
 est synchronisé) :
@@ -237,9 +238,9 @@ Developer et un certificat **Developer ID Application** :
 ```bash
 codesign --force --deep --options runtime \
   --sign "Developer ID Application: VOTRE NOM (TEAMID)" \
-  "AV IP-Switch v1.4 (Universelle).app"
+  "AV IP-Switch v1.5 (Universelle).app"
 
-ditto -c -k --keepParent "AV IP-Switch v1.4 (Universelle).app" archive.zip
+ditto -c -k --keepParent "AV IP-Switch v1.5 (Universelle).app" archive.zip
 
 xcrun notarytool submit archive.zip \
   --apple-id "votre@compte" \
@@ -247,7 +248,7 @@ xcrun notarytool submit archive.zip \
   --password "mot-de-passe-application" \
   --wait
 
-xcrun stapler staple "AV IP-Switch v1.4 (Universelle).app"
+xcrun stapler staple "AV IP-Switch v1.5 (Universelle).app"
 ```
 
 Répéter pour la version Intel, ou notariser une version universelle.
@@ -319,7 +320,7 @@ mac/
 │   └── make-icns.sh              # PNG → .icns via sips/iconutil
 └── Sources/EasyIPSwitch/
     ├── EasyIPSwitchApp.swift      # point d'entrée, fenêtre, conditions, fermeture
-    ├── AppInfo.swift              # nom AV IP-Switch, version v1.4, liens localisés
+    ├── AppInfo.swift              # nom AV IP-Switch, version v1.5, liens localisés
     ├── PreferencesMigration.swift # migration UserDefaults EasyIPSwitch → AVIPSwitch
     ├── AppShortcutInstaller.swift # copie /Applications + alias Finder natif Bureau
     ├── TermsConsent.swift         # consentement mémorisé dans UserDefaults
@@ -332,8 +333,9 @@ mac/
     ├── NetworkReader.swift        # lecture SystemConfiguration
     ├── NetworkWriter.swift        # écriture networksetup + autorisation
     ├── PingRunner.swift           # ping et analyse des résultats
-    ├── ScanRangeParser.swift      # analyse et développement des plages de scan
-    ├── NetworkScanner.swift       # découverte locale sans root (ICMP + ARP + noms)
+    ├── ScanRangeParser.swift      # analyse par préfixes, plages libres et CIDR
+    ├── LocalDiscovery.swift       # découverte locale multi-protocoles sans root
+    ├── NetworkScanner.swift       # moteur hybride asynchrone (complet / intelligent)
     ├── SystemSettings.swift       # ouverture des Réglages Réseau macOS
     ├── AdapterCardModel.swift     # état et validation d'une carte
     ├── AppModel.swift             # logique applicative + état raccourci
@@ -354,7 +356,7 @@ mac/
 - [ ] **J'accepte** ouvre l'application et l'accord est mémorisé.
 - [ ] **Je refuse**, Échap ou la fermeture de la fenêtre quittent l'application.
 - [ ] Après acceptation, la fenêtre ne réapparaît plus au lancement suivant.
-- [ ] L'en-tête et le titre de fenêtre affichent **AV IP-Switch v1.4**.
+- [ ] L'en-tête et le titre de fenêtre affichent **AV IP-Switch v1.5**.
 - [ ] Le bouton **Créer un raccourci** apparaît à gauche de **Réglages Réseau**, installe `/Applications/AV IP-Switch.app` et crée l'alias Finder `~/Desktop/AV IP-Switch`, affiche le message de confirmation dans la barre de statut, puis disparaît.
 - [ ] Les cartes Wi-Fi/Ethernet apparaissent avec leur adresse actuelle.
 - [ ] Chaque carte affiche aussi le nom matériel et le périphérique (ex. « Wi-Fi — en0 »).

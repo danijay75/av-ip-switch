@@ -1,11 +1,11 @@
 # AV IP-Switch — état du projet et passation macOS
 
-**Dernière mise à jour :** 1er décembre 2026  
-**Version macOS actuelle :** 1.4 — release **`v1.4-macos`** mise à jour (avec **Scan réseaux (Beta)**)  
-**Version Windows actuelle :** 1.4 — release **`v1.4`** publiée  
+**Dernière mise à jour :** 1er janvier 2027  
+**Version macOS actuelle :** 1.5 — release **`v1.5-macos`** publiée  
+**Version Windows actuelle :** 1.5 — release **`v1.5`** publiée  
 **Dépôt GitHub public :** <https://github.com/danijay75/av-ip-switch> (licence MIT)  
-**Cible macOS :** macOS 12 (Monterey) ou plus récent, Intel x86_64 et Apple Silicon arm64  
-**Statut général :** Windows **1.4** (`v1.4`) et macOS **1.4** (`v1.4-macos`, `AV IP-Switch`, `com.angelivisions.avipswitch`, incluant l'onglet **Scan réseaux (Beta)** Lot 1) sont publiés sur GitHub et intégrés sur `danijay75/angelivisions`. Voir la **section 25**.
+**Cible macOS :** macOS 12+ (Apple Silicon `arm64`) / macOS 14+ (Intel `x86_64`, build CLT 27.3)  
+**Statut général :** Windows **1.5** (`v1.5`) et macOS **1.5** (`v1.5-macos`, refonte complète de **Scan réseaux (Beta)** avec préfixes, plages libres, `LocalDiscovery` multi-protocoles sans root, moteur hybride complet/intelligent, suggestions clair/sombre et aperçu en direct) sont publiés sur GitHub et prêts sur `danijay75/angelivisions`. Voir la **section 26**.
 
 ---
 
@@ -33,18 +33,18 @@ Le projet n'est pas un dépôt Git. Il vit sur pCloud, qui peut produire des fic
 
 | Élément | État |
 |---|---|
-| Application Windows v1.4 | Publiée sur GitHub (`v1.4`, 461 assertions, `av-ip-switch-1.4-windows.exe/.zip`) |
-| Source macOS SwiftUI | 29 fichiers Swift d'application et 8 fichiers de tests |
+| Application Windows v1.5 | Publiée sur GitHub (`v1.5`, 1 228 assertions, `av-ip-switch-1.5-windows.exe/.zip`) |
+| Source macOS SwiftUI | 30 fichiers Swift d'application et 8 fichiers de tests |
 | Projet Swift Package | Présent : `mac/Package.swift`, cible de tests incluse |
-| Script de build macOS | Mis à jour : `mac/scripts/build-mac.sh` génère `av-ip-switch-1.4-macos-*.dmg/.zip` et `SHA256SUMS.txt` |
-| Info.plist | Valide, `AV IP-Switch`, version `1.4`, `com.angelivisions.avipswitch`, minimum macOS `12.0`, `NSDesktopFolderUsageDescription` |
-| Compilation Swift réelle | **Réussie** sur macOS 26.6.2 (Apple Silicon), Swift 6.3.3 |
-| Applications `.app` Intel / Apple Silicon / Universelle | **Produites** dans `/tmp/av-ip-switch-mac-build/dist/` ; DMG, ZIP et `SHA256SUMS.txt` v1.4 livrés dans `mac/dist/` |
-| Tests automatisés | **66 tests** Swift Testing dans **8 suites** réussis |
-| Interface macOS v1.4 | Renommage `AV IP-Switch`, lien pied de page localisé `www.angelivisions.com/[lang]/av-ip-switch`, migration `UserDefaults`, bouton **Créer un raccourci**, onglet **Scan réseaux (Beta)** (Lot 1) |
-| Prochaine action | Déployer `danijay75/angelivisions` en production depuis Windows (`.\.agent\deploy.ps1`), puis effectuer les vérifications manuelles réseau/Intel sur Mac |
+| Script de build macOS | Mis à jour : `mac/scripts/build-mac.sh` génère `av-ip-switch-1.5-macos-*.dmg/.zip` et `SHA256SUMS.txt` (auto-sélection `MacOSX26.5.sdk` et Intel `macOS 14.0+` sous CLT 27.3) |
+| Info.plist | Valide, `AV IP-Switch`, version `1.5`, `com.angelivisions.avipswitch`, `LSMinimumSystemVersion` `12.0` (Apple Silicon / Universel) et `14.0` (Intel CLT 27.3) |
+| Compilation Swift réelle | **Réussie** sur macOS 27.3.1 (Apple Silicon), Swift 6.4.4, `MacOSX26.5.sdk` |
+| Applications `.app` Intel / Apple Silicon / Universelle | **Produites** dans `/tmp/av-ip-switch-mac-build/dist/` ; DMG, ZIP et `SHA256SUMS.txt` v1.5 livrés dans `mac/dist/` |
+| Tests automatisés | **74 tests** Swift Testing dans **8 suites** réussis |
+| Interface macOS v1.5 | Refonte **Scan réseaux (Beta)** (préfixes `192`/`192.168`, plages libres `0-255`, `LocalDiscovery` multi-protocoles sans root, moteur hybride complet/intelligent, suggestions démarrant par `192.168.0` lisibles clair/sombre, aperçu en direct, 13 nouvelles traductions FR/EN/DE/ES) |
+| Prochaine action | Déployer `danijay75/angelivisions` en production depuis Windows (`.\.agent\deploy.ps1`), puis effectuer les vérifications manuelles réseau/visuelles sur Mac |
 
-**Conclusion :** Windows 1.4 (`v1.4`) et macOS 1.4 (`v1.4-macos`) sont publiés sur GitHub, et `danijay75/angelivisions` (`65dbda3`) est prêt à être déployé depuis Windows. Voir la **section 24** et `docs/PASSATION-MACOS-1.4.md` (section 7) pour le détail complet.
+**Conclusion :** Windows 1.5 (`v1.5`) et macOS 1.5 (`v1.5-macos`) sont publiés sur GitHub. Voir la **section 26** et `docs/PASSATION-MACOS-1.5.md` (section 5) pour le détail complet.
 
 ---
 
@@ -1801,3 +1801,43 @@ bash mac/scripts/test.sh --scratch-path /tmp/av-ip-switch-swiftpm
 | `av-ip-switch-1.4-macos-apple-silicon.zip` | 982 235 | `a8db0e86f8afe9f3323e9d27807a61c9dd53dcaa311a00c4801c4a8748e46ee4` |
 | `av-ip-switch-1.4-macos-intel.zip` | 1 019 283 | `8c05cdd46ea69fe17991138296023f2aab5111691fe64bef8e032f05a700c769` |
 | `av-ip-switch-1.4-macos-universal.zip` | 1 640 167 | `375de9b12e3287740d721a11684fbd3edcfa922e1924f45d04e9229584c882fd` |
+
+---
+
+## 26. Passe du 1er janvier 2027 — AV IP-Switch v1.5 (refonte Scan réseaux, découverte multi-protocoles et moteur hybride)
+
+### 26.1 Résultat
+
+- **Passage en version `1.5`** : `mac/Info.plist`, `AppInfo.swift`, `build-mac.sh`, tests (`AppInfoTests`, `AppShortcutInstallerTests`) et documentation (`AppShortcutInstaller` compare déjà dynamiquement à `AppInfo.version`).
+- **`ScanRangeParser.swift`** : préfixes courts (`192`, `192.168`, `192.168.1`), point final/wildcards suffixe (`10.`, `192.*`, `192.168.*.*`, `*`), intervalles libres et raccourcis (`0-255`, `0 à 255`, `10-192`, `172.16-172.31`, `192.168.0-10`, `192.168-170`), CIDR partiels/larges (`10.0.0.0/8`, `192/8`, `192.168/16`, `0.0.0.0/0`), suppression des rejets de taille, utilitaires 64 bits (`merge`, `totalCount`, `isSmartMode`, `contains`, `isPrivateOrLinkLocal`, `isMulticastOrReserved`, `formatDefaultRange`), `expand` plafonné à `65 536`.
+- **`LocalDiscovery.swift`** *(nouveau)* : découverte locale **100 % sans `root`** via `/usr/sbin/arp -an` filtrable par interface BSD, `/usr/sbin/netstat -rn -f inet` (avec repli `SCDynamicStore`), et 5 sondes UDP non privilégiées en parallèle (mDNS `224.0.0.251:5353`, SSDP `239.255.255.250:1900`, WS-Discovery `239.255.255.250:3702`, Art-Net `6454`, NetBIOS broadcast `137`). Le drapeau `.passive` est conservé dans `DiscoverySources` pour parité de modèle (aucun raw socket ouvert sur macOS).
+- **`NetworkScanner.swift`** : `ScanPhase` / `ScanProgress`, `ScanHost.merge(from:)`, `localSubnets(from:includeApipa:)`, planificateurs testables (`buildFullActiveTargets`, `buildSentinelProbes`, `buildSmartActiveTargets` sans aucun scan actif de l'Internet public), moteur hybride asynchrone (*Scan complet* `<= 65 536` avec découverte parallèle ; *Scan intelligent* `> 65 536` en 3 phases avec sentinelles `.1`/`.254`), concurrence socket plafonnée à `64` pour respecter `ulimit -n` macOS.
+- **`Views/ScanView.swift`** : interfaces APIPA incluses, menu déroulant de suggestions (popover dédié lisible **texte blanc en mode sombre / texte sombre en mode clair**) démarrant impérativement par `192.168.0`, aperçu en direct sous le champ plage (`{bornes} — {N adresse(s)} ({mode})`), suppression de la modale `> 4 096`, fusion en direct via `merge(from:)`, libellé combiné des sources dans Détails.
+- **Localisation** : ajout de `L.groupedNumber(_:language:)` + formatage `Int64` dans `Localization.swift` et 13 nouvelles traductions FR/EN/DE/ES dans `LocalizationCatalog.swift`.
+- **Tests Swift** : `bash mac/scripts/test.sh --scratch-path /tmp/av-ip-switch-swiftpm` → **`Test run with 74 tests in 8 suites passed after 0.110 seconds.`**
+
+### 26.2 Note d'outillage macOS 27.3 / Command Line Tools 27.3
+
+Sur **macOS 27.3.1 (26C91) / CLT 27.3 / Swift 6.4.4** (sans Xcode complet installé) :
+1. Le SDK par défaut `MacOSX27.3.sdk` convertit `@State` en macro externe `SwiftUIMacros.StateMacro` absente des CLT seuls : `test.sh` et `build-mac.sh` basculent donc automatiquement sur `MacOSX26.sdk` (`MacOSX26.5.sdk`) lorsque `libSwiftUIMacros.dylib` est absent.
+2. Les bibliothèques statiques `libswiftCompatibility*.a` des CLT 27.3 ne contiennent plus que `arm64`/`arm64e` (plus de tranche `x86_64`). `build-mac.sh` détecte l'absence de tranche `x86_64` dans `libswiftCompatibility56.a` et cible automatiquement **`x86_64-apple-macosx14.0`** (`LSMinimumSystemVersion = 14.0` dans le bundle Intel, zéro dépendance aux bibliothèques de compatibilité), tout en conservant **`arm64-apple-macosx12.0`** pour Apple Silicon (`LSMinimumSystemVersion = 12.0`).
+
+### 26.3 Vérifications exécutées
+
+- `file` : `Mach-O 64-bit executable x86_64` (Intel) et `Mach-O 64-bit executable arm64` (Apple Silicon).
+- `lipo -info` : `Architectures in the fat file: ... are: x86_64 arm64`.
+- `vtool -show-build` : `x86_64 minos 14.0`, `arm64 minos 12.0`.
+- `codesign --verify --deep --strict --verbose=2` : `valid on disk` et `satisfies its Designated Requirement` sur les 3 `.app`.
+- `plutil -p` : `AV IP-Switch`, `1.5`, `com.angelivisions.avipswitch`, `LSMinimumSystemVersion` `12.0` (Apple Silicon / Universel) et `14.0` (Intel).
+- `hdiutil verify` : `VALID` sur les 3 `.dmg`.
+
+### 26.4 Artefacts et SHA-256 (`mac/dist/SHA256SUMS.txt`)
+
+| Fichier | Taille (octets) | SHA-256 |
+|---|---|---|
+| `av-ip-switch-1.5-macos-apple-silicon.dmg` | 1 629 332 | `586339924bc9b80f07fe549fadae514cc077066a8544c2c3d852739730a2e1fd` |
+| `av-ip-switch-1.5-macos-intel.dmg` | 1 701 508 | `b9aee2fb16eb4890b385821272df8c5e291113f58e9ef4fcd9bfa9c804d95ec3` |
+| `av-ip-switch-1.5-macos-universal.dmg` | 2 545 458 | `ec07ed297c70ab087e25be31eb08626681cdf301a17de83d7f76e3f310c6e441` |
+| `av-ip-switch-1.5-macos-apple-silicon.zip` | 1 080 747 | `b6ca41cb051abcf014f85c1cd66155bd2e7508074fa364b333395a72f0a4219f` |
+| `av-ip-switch-1.5-macos-intel.zip` | 1 140 646 | `90365909afbff247a97402999891ab85555020b99e4b76ac98f00cb32adb679b` |
+| `av-ip-switch-1.5-macos-universal.zip` | 1 859 843 | `7f53f64089f51a705f55b5243199c053ac9047cd619a1d7718bcd0db44f04c29` |

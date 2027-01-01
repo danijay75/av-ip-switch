@@ -122,12 +122,33 @@ enum L {
         number(value, language: currentLanguage)
     }
 
+    static func groupedNumber(_ value: Int64, language: AppLanguage) -> String {
+        let formatter = NumberFormatter()
+        formatter.locale = language.locale
+        formatter.numberStyle = .decimal
+        formatter.usesGroupingSeparator = true
+        formatter.maximumFractionDigits = 0
+        return formatter.string(from: NSNumber(value: value)) ?? "\(value)"
+    }
+
+    static func groupedNumber(_ value: Int64) -> String {
+        groupedNumber(value, language: currentLanguage)
+    }
+
     private static func format(_ argument: Any, language: AppLanguage) -> String {
         if let value = argument as? Double {
             return number(value, digits: 1, language: language)
         }
         if let value = argument as? Int {
             return number(value, language: language)
+        }
+        if let value = argument as? Int64 {
+            let formatter = NumberFormatter()
+            formatter.locale = language.locale
+            formatter.numberStyle = .decimal
+            formatter.usesGroupingSeparator = false
+            formatter.maximumFractionDigits = 0
+            return formatter.string(from: NSNumber(value: value)) ?? "\(value)"
         }
         return String(describing: argument)
     }

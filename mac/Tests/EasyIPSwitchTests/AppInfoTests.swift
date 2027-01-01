@@ -6,8 +6,8 @@ struct AppInfoTests {
     @Test("Version affichée")
     func version() {
         #expect(AppInfo.productName == "AV IP-Switch")
-        #expect(AppInfo.version == "1.4")
-        #expect(AppInfo.versionLabel == "v1.4")
+        #expect(AppInfo.version == "1.5")
+        #expect(AppInfo.versionLabel == "v1.5")
     }
 
     @Test("Liens du pied de page")

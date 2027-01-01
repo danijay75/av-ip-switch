@@ -2,7 +2,7 @@ import Foundation
 
 enum AppInfo {
     static let productName = "AV IP-Switch"
-    static let version = "1.4"
+    static let version = "1.5"
     static let versionLabel = "v\(version)"
     static let websiteURL = URL(string: "https://www.angelivisions.com/fr/av-ip-switch")!
     static let donationURL = URL(string: "https://www.paypal.com/donate/?hosted_button_id=WZBCQXPEHHDDC")!

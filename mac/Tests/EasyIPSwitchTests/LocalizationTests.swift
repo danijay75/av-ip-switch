@@ -183,7 +183,19 @@ struct LocalizationTests {
             "Le scan a échoué : {0}",
             "Arrêt du scan…",
             "Double-cliquez pour copier l'adresse IP.",
-            "Impossible de copier l'adresse IP : {0}"
+            "Impossible de copier l'adresse IP : {0}",
+            "ex. 192, 192.168, 0-255, 192.168.1.0/24",
+            "Saisissez un préfixe (192), un intervalle (0-255) ou un CIDR.",
+            "Plage incomplète ou invalide : {0}",
+            "{0} adresse",
+            "{0} adresses",
+            "Scan complet",
+            "Scan intelligent",
+            "Découverte locale de {0}… {1} machine(s)",
+            "Recherche des sous-réseaux dans {0}… {1}/{2} · {3} machine(s)",
+            "Scan de {0}… {1}/{2} · {3} machine(s)",
+            "Cache ARP",
+            "Passif"
         ]
 
         for language in [AppLanguage.english, .german, .spanish] {
@@ -191,5 +203,11 @@ struct LocalizationTests {
                 #expect(L.t(key, language: language) != key, "Missing \(language.rawValue) translation for \(key)")
             }
         }
+
+        // Identical pattern across locales, verified via formatting.
+        #expect(L.f("{0} — {1} ({2})", language: .english, ["A", "B", "C"]) == "A — B (C)")
+        #expect(L.groupedNumber(65_536, language: .english) == "65,536")
+        #expect(L.groupedNumber(65_536, language: .french).contains("65"))
+        #expect(L.groupedNumber(65_536, language: .french).contains("536"))
     }
 }

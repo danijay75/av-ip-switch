@@ -89,13 +89,13 @@ struct AppShortcutInstallerTests {
         try FileManager.default.createDirectory(at: appsDir, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: desktopDir, withIntermediateDirectories: true)
 
-        let sourceApp = try createFakeBundle(in: sourceParent, name: "AV IP-Switch v1.4.app", version: "1.4", marker: "1.4")
+        let sourceApp = try createFakeBundle(in: sourceParent, name: "AV IP-Switch v1.5.app", version: "1.5", marker: "1.5")
 
         let installer = AppShortcutInstaller(
             sourceBundleURL: { sourceApp },
             applicationsDirectory: appsDir,
             desktopDirectory: { desktopDir },
-            expectedVersion: "1.4"
+            expectedVersion: "1.5"
         )
 
         let result = installer.install()
@@ -138,13 +138,13 @@ struct AppShortcutInstallerTests {
         )
         try URL.writeBookmarkData(legacyBookmark, to: legacyAlias)
 
-        let newSource = try createFakeBundle(in: sourceParent, name: "AV IP-Switch.app", version: "1.4", marker: "new-1.4")
+        let newSource = try createFakeBundle(in: sourceParent, name: "AV IP-Switch.app", version: "1.5", marker: "new-1.5")
 
         let installer = AppShortcutInstaller(
             sourceBundleURL: { newSource },
             applicationsDirectory: appsDir,
             desktopDirectory: { desktopDir },
-            expectedVersion: "1.4"
+            expectedVersion: "1.5"
         )
 
         #expect(installer.isInstalled() == false)
@@ -173,13 +173,13 @@ struct AppShortcutInstallerTests {
         try FileManager.default.createDirectory(at: appsDir, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: desktopDir, withIntermediateDirectories: true)
 
-        let installedApp = try createFakeBundle(in: appsDir, name: "AV IP-Switch.app", version: "1.4")
+        let installedApp = try createFakeBundle(in: appsDir, name: "AV IP-Switch.app", version: "1.5")
 
         let installer = AppShortcutInstaller(
             sourceBundleURL: { installedApp },
             applicationsDirectory: appsDir,
             desktopDirectory: { desktopDir },
-            expectedVersion: "1.4"
+            expectedVersion: "1.5"
         )
 
         let first = installer.install()
@@ -219,7 +219,7 @@ struct AppShortcutInstallerTests {
                 desktopLookups.value += 1
                 return desktopDir
             },
-            expectedVersion: "1.4",
+            expectedVersion: "1.5",
             desktopAccessibilityCheck: {
                 desktopLookups.value += 1
             }
@@ -232,9 +232,9 @@ struct AppShortcutInstallerTests {
         #expect(missingInstaller.isInstalled() == false)
         #expect(desktopLookups.value == 0)
 
-        // Replace with matching 1.4 bundle, still missing Desktop alias -> checks Desktop and returns false.
+        // Replace with matching 1.5 bundle, still missing Desktop alias -> checks Desktop and returns false.
         try FileManager.default.removeItem(at: outdatedApp)
-        let currentApp = try createFakeBundle(in: appsDir, name: "AV IP-Switch.app", version: "1.4")
+        let currentApp = try createFakeBundle(in: appsDir, name: "AV IP-Switch.app", version: "1.5")
         #expect(missingInstaller.isInstalled() == false)
         #expect(desktopLookups.value > 0)
 
@@ -248,7 +248,7 @@ struct AppShortcutInstallerTests {
             sourceBundleURL: { currentApp },
             applicationsDirectory: appsDir,
             desktopDirectory: { desktopDir },
-            expectedVersion: "1.4",
+            expectedVersion: "1.5",
             desktopAccessibilityCheck: {
                 throw POSIXError(.EPERM)
             }
@@ -268,7 +268,7 @@ struct AppShortcutInstallerTests {
         try FileManager.default.createDirectory(at: appsDir, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: desktopDir, withIntermediateDirectories: true)
 
-        let sourceApp = try createFakeBundle(in: sourceParent, name: "AV IP-Switch.app", version: "1.4")
+        let sourceApp = try createFakeBundle(in: sourceParent, name: "AV IP-Switch.app", version: "1.5")
         let userFile = desktopDir.appendingPathComponent("AV IP-Switch", isDirectory: false)
         let sentinel = "Fichier personnel à ne jamais écraser"
         try sentinel.write(to: userFile, atomically: true, encoding: .utf8)
@@ -277,7 +277,7 @@ struct AppShortcutInstallerTests {
             sourceBundleURL: { sourceApp },
             applicationsDirectory: appsDir,
             desktopDirectory: { desktopDir },
-            expectedVersion: "1.4"
+            expectedVersion: "1.5"
         )
 
         let result = installer.install()
