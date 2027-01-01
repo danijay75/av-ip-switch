@@ -29,6 +29,7 @@ namespace EasyIpSwitch
         private readonly Label _subtitle;
         private readonly Label _lblAdapter;
         private readonly Label _lblRange;
+        private readonly Label _lblRangePreview;
         private readonly Label _lblStatus;
         private readonly Label _lblDetailsTitle;
         private readonly Label _lblDetails1;
@@ -78,6 +79,8 @@ namespace EasyIpSwitch
             _lblRange = MakeLabel(Theme.Small, Theme.TextMuted);
             _lblRange.Text = L.T("Plage à scanner");
 
+            _lblRangePreview = MakeLabel(Theme.Small, Theme.TextMuted);
+
             _lblStatus = MakeLabel(Theme.Small, Theme.TextMuted);
             _lblStatus.Text = L.T("Prêt. Choisissez une plage puis lancez le scan.");
 
@@ -92,12 +95,14 @@ namespace EasyIpSwitch
             _combo.AccessibleName = L.T("Carte réseau / sous-réseau");
 
             _range = new InputBox();
-            _range.Placeholder = L.T("ex. 192.168.1.0/24, 192.168.1.50-60");
+            _range.Placeholder = L.T("ex. 192, 192.168, 0-255, 192.168.1.0/24");
             _range.AccessibleName = L.T("Plage à scanner");
+            _range.Suggestions = BuildSuggestions(null);
             _range.ValueChanged += delegate
             {
                 _rangeAuto = false;
                 _range.Invalid = false;
+                UpdateRangePreview();
                 if (_lblStatus.ForeColor == Theme.Danger)
                 {
                     SetStatus(L.T("Prêt. Choisissez une plage puis lancez le scan."), Theme.TextMuted);
@@ -180,6 +185,7 @@ namespace EasyIpSwitch
             Controls.Add(_subtitle);
             Controls.Add(_lblAdapter);
             Controls.Add(_lblRange);
+            Controls.Add(_lblRangePreview);
             Controls.Add(_combo);
             Controls.Add(_range);
             Controls.Add(_btnScan);
@@ -191,6 +197,7 @@ namespace EasyIpSwitch
             Controls.Add(_lblDetails1);
             Controls.Add(_lblDetails2);
 
+            UpdateRangePreview();
             UpdateDetails();
 
             _clockTimer = new System.Windows.Forms.Timer();
@@ -240,20 +247,20 @@ namespace EasyIpSwitch
                     continue;
                 }
 
-                string cidr = NetworkScanner.ToCidr(info.Ip, info.Mask);
-                if (cidr.Length == 0)
+                string defaultRange = ScanRangeParser.FormatDefaultRange(info.Ip, info.Mask, true);
+                if (defaultRange.Length == 0)
                 {
                     continue;
                 }
-                if (seenCidrs.Add(cidr))
+                if (seenCidrs.Add(defaultRange))
                 {
-                    all.Cidrs.Add(cidr);
+                    all.Cidrs.Add(defaultRange);
                 }
 
                 AdapterChoice choice = new AdapterChoice();
                 choice.Key = info.Name;
                 choice.Display = info.Name + "  —  " + info.Ip;
-                choice.Cidrs.Add(cidr);
+                choice.Cidrs.Add(defaultRange);
                 choices.Add(choice);
             }
 
@@ -289,6 +296,10 @@ namespace EasyIpSwitch
             {
                 UpdateRangeFromSelection();
             }
+            else
+            {
+                _range.Suggestions = BuildSuggestions(SelectedChoice());
+            }
         }
 
         private string SelectedChoiceKey()
@@ -317,6 +328,104 @@ namespace EasyIpSwitch
             AdapterChoice choice = SelectedChoice();
             _range.Value = choice == null ? "" : string.Join(", ", choice.Cidrs.ToArray());
             _range.Invalid = false;
+            _range.Suggestions = BuildSuggestions(choice);
+            UpdateRangePreview();
+        }
+
+        private static string[] BuildSuggestions(AdapterChoice choice)
+        {
+            List<string> items = new List<string>();
+            HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            items.Add("192.168.0");
+            seen.Add("192.168.0");
+            if (choice != null && choice.Cidrs.Count > 0)
+            {
+                string joined = string.Join(", ", choice.Cidrs.ToArray());
+                if (joined.Length > 0 && seen.Add(joined))
+                {
+                    items.Add(joined);
+                }
+            }
+            string[] presets = new string[] { "192.168", "192", "10", "172.16-172.31", "169.254", "2", "0-255" };
+            for (int i = 0; i < presets.Length; i++)
+            {
+                if (seen.Add(presets[i]))
+                {
+                    items.Add(presets[i]);
+                }
+            }
+            return items.ToArray();
+        }
+
+        private void UpdateRangePreview()
+        {
+            if (_lblRangePreview == null)
+            {
+                return;
+            }
+            string text = _range.Value;
+            if (string.IsNullOrEmpty(text))
+            {
+                _lblRangePreview.Text = L.T("Saisissez un préfixe (192), un intervalle (0-255) ou un CIDR.");
+                _lblRangePreview.ForeColor = Theme.TextMuted;
+                return;
+            }
+
+            List<ScanRange> ranges;
+            ScanRangeParseError error;
+            string token;
+            if (!ScanRangeParser.TryParse(text, out ranges, out error, out token))
+            {
+                _lblRangePreview.Text = L.F("Plage incomplète ou invalide : {0}", token);
+                _lblRangePreview.ForeColor = Theme.TextMuted;
+                return;
+            }
+
+            List<ScanRange> merged = ScanRangeParser.Merge(ranges);
+            long total = ScanRangeParser.TotalCount(merged);
+            bool smart = total > ScanRangeParser.FullActiveThreshold;
+
+            string bounds;
+            if (merged.Count == 1 && merged[0].Start == merged[0].End)
+            {
+                bounds = IpUtil.Format(merged[0].Start);
+            }
+            else if (merged.Count == 1)
+            {
+                bounds = IpUtil.Format(merged[0].Start) + " \u2013 " + IpUtil.Format(merged[0].End);
+            }
+            else
+            {
+                bounds = IpUtil.Format(merged[0].Start) + " \u2013 " + IpUtil.Format(merged[0].End)
+                    + " (+" + (merged.Count - 1).ToString(L.Culture) + ")";
+            }
+
+            string countFormatted = total.ToString("N0", L.Culture);
+            string countText = total == 1
+                ? L.F("{0} adresse", countFormatted)
+                : L.F("{0} adresses", countFormatted);
+            string modeText = smart ? L.T("Scan intelligent") : L.T("Scan complet");
+
+            _lblRangePreview.Text = L.F("{0} — {1} ({2})", bounds, countText, modeText);
+            _lblRangePreview.ForeColor = Theme.TextMuted;
+        }
+
+        private List<AdapterInfo> SelectedAdapters()
+        {
+            string key = SelectedChoiceKey();
+            if (key.Length == 0)
+            {
+                return new List<AdapterInfo>(_adapters);
+            }
+            List<AdapterInfo> filtered = new List<AdapterInfo>();
+            for (int i = 0; i < _adapters.Count; i++)
+            {
+                if (string.Equals(_adapters[i].Name, key, StringComparison.OrdinalIgnoreCase))
+                {
+                    filtered.Add(_adapters[i]);
+                }
+            }
+            return filtered;
         }
 
         private void StartScan()
@@ -335,48 +444,38 @@ namespace EasyIpSwitch
                 return;
             }
 
-            long raw = 0;
-            for (int i = 0; i < ranges.Count; i++)
-            {
-                raw += ranges[i].Count;
-            }
-            if (raw > ScanRangeParser.WarningThreshold)
-            {
-                DialogResult answer = MessageBox.Show(this,
-                    L.F("Cette plage contient {0} adresses. Le scan peut prendre plusieurs minutes. Continuer ?", raw),
-                    AppInfo.ProductName, MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-                if (answer != DialogResult.Yes)
-                {
-                    return;
-                }
-            }
-
-            List<uint> addresses = ScanRangeParser.Expand(ranges);
-            if (addresses.Count == 0)
+            List<ScanRange> merged = ScanRangeParser.Merge(ranges);
+            if (merged.Count == 0)
             {
                 SetStatus(L.T("Aucune adresse à scanner dans cette plage."), Theme.Danger);
                 return;
             }
 
+            long totalAddresses = ScanRangeParser.TotalCount(merged);
+            bool smartMode = totalAddresses > ScanRangeParser.FullActiveThreshold;
+
             _range.Invalid = false;
-            _scanSummary = Shorten(_range.Value.Trim(), 48);
+            _scanSummary = Shorten(_range.Value.Trim(), 38);
             _hosts.Clear();
             _rows.Clear();
             _table.Items.Clear();
             _progressDone = 0;
-            _progressTotal = addresses.Count;
+            _progressTotal = smartMode ? 1 : (int)Math.Min(int.MaxValue, totalAddresses);
             _busy = true;
             SetBusy(true);
-            SetStatus(L.F("Scan de {0}… {1}/{2}", _scanSummary, 0, addresses.Count), Theme.TextMuted);
+            SetStatus(smartMode
+                ? L.F("Découverte locale de {0}… {1} machine(s)", _scanSummary, 0)
+                : L.F("Scan de {0}… {1}/{2} · {3} machine(s)", _scanSummary, 0, _progressTotal, 0),
+                Theme.TextMuted);
             UpdateDetails();
             Invalidate();
 
             ScanRequest request = new ScanRequest();
-            request.Addresses = addresses;
-            request.Subnets = NetworkScanner.LocalSubnets(_adapters);
+            request.Ranges = merged;
+            request.Subnets = NetworkScanner.LocalSubnets(SelectedAdapters(), true);
             request.ResolveNames = true;
-            request.TimeoutMs = 500;
-            request.Concurrency = 64;
+            request.TimeoutMs = 300;
+            request.Concurrency = 128;
 
             _cancel = new CancellationTokenSource();
             CancellationToken cancellationToken = _cancel.Token;
@@ -386,7 +485,7 @@ namespace EasyIpSwitch
             {
                 NetworkScanner.Scan(request, cancellationToken,
                     delegate(ScanHost host) { PostHost(host, generation); },
-                    delegate(int done, int total) { PostProgress(done, total, generation); });
+                    delegate(ScanProgress progress) { PostProgress(progress, generation); });
             }, cancellationToken);
 
             task.ContinueWith(delegate(Task completed) { PostFinish(completed, generation); });
@@ -482,15 +581,15 @@ namespace EasyIpSwitch
             }
         }
 
-        private void PostProgress(int done, int total, int generation)
+        private void PostProgress(ScanProgress progress, int generation)
         {
-            if (IsDisposed || !IsHandleCreated)
+            if (progress == null || IsDisposed || !IsHandleCreated)
             {
                 return;
             }
             try
             {
-                BeginInvoke(new Action<int, int, int>(UpdateProgressIfCurrent), done, total, generation);
+                BeginInvoke(new Action<ScanProgress, int>(UpdateProgressIfCurrent), progress, generation);
             }
             catch
             {
@@ -520,11 +619,11 @@ namespace EasyIpSwitch
             }
         }
 
-        private void UpdateProgressIfCurrent(int done, int total, int generation)
+        private void UpdateProgressIfCurrent(ScanProgress progress, int generation)
         {
             if (generation == _generation)
             {
-                UpdateProgress(done, total);
+                UpdateProgress(progress);
             }
         }
 
@@ -536,20 +635,36 @@ namespace EasyIpSwitch
             }
         }
 
-        private void UpdateProgress(int done, int total)
+        private void UpdateProgress(ScanProgress progress)
         {
-            if (!_busy)
+            if (!_busy || progress == null)
             {
                 return;
             }
-            _progressDone = done;
-            _progressTotal = total;
+            _progressDone = progress.Done;
+            _progressTotal = Math.Max(1, progress.Total);
 
             int tick = Environment.TickCount;
-            if (tick - _lastProgressTick >= 150 || done >= total)
+            if (tick - _lastProgressTick >= 150 || progress.Done >= progress.Total)
             {
                 _lastProgressTick = tick;
-                SetStatus(L.F("Scan de {0}… {1}/{2}", _scanSummary, done, total), Theme.TextMuted);
+                string message;
+                switch (progress.Phase)
+                {
+                    case ScanPhase.Discovering:
+                        message = L.F("Découverte locale de {0}… {1} machine(s)",
+                            _scanSummary, Math.Max(_hosts.Count, progress.Found));
+                        break;
+                    case ScanPhase.ProbingSubnets:
+                        message = L.F("Recherche des sous-réseaux dans {0}… {1}/{2} · {3} machine(s)",
+                            _scanSummary, progress.Done, progress.Total, Math.Max(_hosts.Count, progress.Found));
+                        break;
+                    default:
+                        message = L.F("Scan de {0}… {1}/{2} · {3} machine(s)",
+                            _scanSummary, progress.Done, progress.Total, Math.Max(_hosts.Count, progress.Found));
+                        break;
+                }
+                SetStatus(message, Theme.TextMuted);
                 InvalidateProgress();
             }
         }
@@ -559,8 +674,18 @@ namespace EasyIpSwitch
             ListViewItem existing;
             if (_rows.TryGetValue(host.Ip, out existing))
             {
+                ScanHost current = existing.Tag as ScanHost;
+                if (current != null && !object.ReferenceEquals(current, host))
+                {
+                    current.MergeFrom(host);
+                    host = current;
+                }
                 existing.Tag = host;
                 FillItem(existing, host);
+                if (SelectedHost() == host)
+                {
+                    UpdateDetails();
+                }
                 return;
             }
 
@@ -638,15 +763,48 @@ namespace EasyIpSwitch
 
         private static string SourceLabel(ScanHost host)
         {
-            if (host.Arp && host.Icmp)
+            List<string> labels = new List<string>();
+            if (host.Arp || (host.Sources & DiscoverySources.Arp) != 0)
             {
-                return "ARP + ICMP";
+                labels.Add("ARP");
             }
-            if (host.Arp)
+            if (host.Icmp || (host.Sources & DiscoverySources.Icmp) != 0)
             {
-                return "ARP";
+                labels.Add("ICMP");
             }
-            return "ICMP";
+            if ((host.Sources & DiscoverySources.ArpCache) != 0)
+            {
+                labels.Add(L.T("Cache ARP"));
+            }
+            if ((host.Sources & DiscoverySources.Mdns) != 0)
+            {
+                labels.Add("mDNS");
+            }
+            if ((host.Sources & DiscoverySources.Ssdp) != 0)
+            {
+                labels.Add("SSDP");
+            }
+            if ((host.Sources & DiscoverySources.WsDiscovery) != 0)
+            {
+                labels.Add("WS-Discovery");
+            }
+            if ((host.Sources & DiscoverySources.ArtNet) != 0)
+            {
+                labels.Add("Art-Net");
+            }
+            if ((host.Sources & DiscoverySources.NetBios) != 0)
+            {
+                labels.Add("NetBIOS");
+            }
+            if ((host.Sources & DiscoverySources.Passive) != 0)
+            {
+                labels.Add(L.T("Passif"));
+            }
+            if (labels.Count == 0)
+            {
+                return "ICMP";
+            }
+            return string.Join(" + ", labels.ToArray());
         }
 
         private void FinishScan(Task task)
@@ -907,11 +1065,15 @@ namespace EasyIpSwitch
             _btnScan.SetBounds(buttonLeft, fieldTop, btnScanWidth, fieldHeight);
             _btnStop.SetBounds(buttonLeft + btnScanWidth + gap, fieldTop, btnStopWidth, fieldHeight);
 
-            _chkAgents.SetBounds(pad, Theme.S(142), Theme.S(300), Theme.S(24));
-            int statusLeft = pad + Theme.S(310);
-            _lblStatus.SetBounds(statusLeft, Theme.S(142), Math.Max(Theme.S(120), Width - pad - statusLeft), Theme.S(24));
+            int previewLeft = pad + comboWidth + gap;
+            _lblRangePreview.SetBounds(previewLeft, fieldTop + fieldHeight + Theme.S(4),
+                Math.Max(Theme.S(120), Width - pad - previewLeft), Theme.S(18));
 
-            int tableTop = Theme.S(182);
+            _chkAgents.SetBounds(pad, Theme.S(164), Theme.S(300), Theme.S(24));
+            int statusLeft = pad + Theme.S(310);
+            _lblStatus.SetBounds(statusLeft, Theme.S(164), Math.Max(Theme.S(120), Width - pad - statusLeft), Theme.S(24));
+
+            int tableTop = Theme.S(204);
             int detailsHeight = Theme.S(84);
             int detailsTop = Math.Max(tableTop + Theme.S(80), Height - detailsHeight);
             _table.SetBounds(pad, tableTop, inner, Math.Max(Theme.S(60), detailsTop - tableTop - Theme.S(10)));
@@ -949,7 +1111,7 @@ namespace EasyIpSwitch
             {
                 return;
             }
-            Invalidate(new Rectangle(0, Theme.S(168), Width, Theme.S(12)));
+            Invalidate(new Rectangle(0, Theme.S(190), Width, Theme.S(12)));
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -958,7 +1120,7 @@ namespace EasyIpSwitch
 
             int pad = Theme.S(24);
             int inner = Math.Max(0, Width - pad * 2);
-            int barTop = Theme.S(172);
+            int barTop = Theme.S(194);
             int barHeight = Theme.S(4);
 
             using (SolidBrush track = new SolidBrush(Theme.SurfaceSunken))
@@ -977,7 +1139,7 @@ namespace EasyIpSwitch
                 }
             }
 
-            int detailsTop = Math.Max(Theme.S(182) + Theme.S(80), Height - Theme.S(84));
+            int detailsTop = Math.Max(Theme.S(204) + Theme.S(80), Height - Theme.S(84));
             using (Pen pen = new Pen(Theme.Border, 1f))
             {
                 e.Graphics.DrawLine(pen, pad, detailsTop, Width - pad, detailsTop);
@@ -991,7 +1153,7 @@ namespace EasyIpSwitch
             _lblAdapter.Text = L.T("Carte réseau / sous-réseau");
             _lblRange.Text = L.T("Plage à scanner");
             _lblDetailsTitle.Text = L.T("Détails");
-            _range.Placeholder = L.T("ex. 192.168.1.0/24, 192.168.1.50-60");
+            _range.Placeholder = L.T("ex. 192, 192.168, 0-255, 192.168.1.0/24");
             _btnScan.Text = L.T("Scanner");
             _btnStop.Text = L.T("Arrêter");
             _chkAgents.Text = L.T("Inclure les agents distants");
@@ -1031,6 +1193,7 @@ namespace EasyIpSwitch
             {
                 SetStatus(L.T("Prêt. Choisissez une plage puis lancez le scan."), Theme.TextMuted);
             }
+            UpdateRangePreview();
             RefreshTable();
             UpdateDetails();
             LayoutView();
@@ -1043,7 +1206,7 @@ namespace EasyIpSwitch
 
             Label[] labels = new Label[]
             {
-                _title, _subtitle, _lblAdapter, _lblRange, _lblStatus,
+                _title, _subtitle, _lblAdapter, _lblRange, _lblRangePreview, _lblStatus,
                 _lblDetailsTitle, _lblDetails1, _lblDetails2
             };
             for (int i = 0; i < labels.Length; i++)
@@ -1054,6 +1217,7 @@ namespace EasyIpSwitch
             _subtitle.ForeColor = Theme.TextMuted;
             _lblAdapter.ForeColor = Theme.TextMuted;
             _lblRange.ForeColor = Theme.TextMuted;
+            _lblRangePreview.ForeColor = Theme.TextMuted;
             _lblDetailsTitle.ForeColor = Theme.TextMuted;
             _lblDetails1.ForeColor = Theme.Text;
             _lblDetails2.ForeColor = Theme.TextMuted;

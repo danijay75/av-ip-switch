@@ -100,6 +100,10 @@ namespace EasyIpSwitch
             set
             {
                 _suggestions = value;
+                if (IsHandleCreated)
+                {
+                    PositionText();
+                }
                 Invalidate();
             }
         }
@@ -346,18 +350,23 @@ namespace EasyIpSwitch
 
         private void ShowSuggestions()
         {
+            Color textColor = Theme.IsDark ? Color.White : Theme.Text;
+
             ContextMenuStrip menu = new ContextMenuStrip();
             menu.ShowImageMargin = false;
             menu.ShowCheckMargin = false;
             menu.Font = Theme.Body;
             menu.BackColor = Theme.Surface;
-            menu.Renderer = new ToolStripProfessionalRenderer(new CleanColorTable());
+            menu.ForeColor = textColor;
+            menu.Renderer = new SuggestionMenuRenderer();
             menu.Padding = new Padding(Theme.S(4));
 
             foreach (string suggestion in _suggestions)
             {
                 string value = suggestion;
                 ToolStripMenuItem item = new ToolStripMenuItem(value);
+                item.BackColor = Theme.Surface;
+                item.ForeColor = textColor;
                 item.Padding = new Padding(Theme.S(6), Theme.S(2), Theme.S(6), Theme.S(2));
                 item.Click += delegate
                 {
@@ -373,19 +382,85 @@ namespace EasyIpSwitch
                 menu.Items.Add(item);
             }
 
+            menu.Closed += delegate
+            {
+                if (!IsDisposed && IsHandleCreated)
+                {
+                    try
+                    {
+                        BeginInvoke(new Action(delegate { menu.Dispose(); }));
+                        return;
+                    }
+                    catch
+                    {
+                    }
+                }
+                menu.Dispose();
+            };
             menu.Show(this, new Point(0, Height + Theme.S(2)));
+        }
+
+        private sealed class SuggestionMenuRenderer : ToolStripProfessionalRenderer
+        {
+            public SuggestionMenuRenderer()
+                : base(new CleanColorTable())
+            {
+                RoundedEdges = false;
+            }
+
+            protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
+            {
+                using (Pen pen = new Pen(Theme.Border, 1f))
+                {
+                    Rectangle rect = new Rectangle(0, 0, e.ToolStrip.Width - 1, e.ToolStrip.Height - 1);
+                    e.Graphics.DrawRectangle(pen, rect);
+                }
+            }
+
+            protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
+            {
+                Rectangle rect = new Rectangle(0, 0, e.Item.Width, e.Item.Height);
+                if (e.Item.Selected && e.Item.Enabled)
+                {
+                    using (SolidBrush brush = new SolidBrush(Theme.AccentSoft))
+                    {
+                        e.Graphics.FillRectangle(brush, rect);
+                    }
+                }
+            }
+
+            protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
+            {
+                e.TextColor = Theme.IsDark ? Color.White : Theme.Text;
+                base.OnRenderItemText(e);
+            }
         }
 
         private sealed class CleanColorTable : ProfessionalColorTable
         {
+            public override Color MenuBorder
+            {
+                get { return Theme.Border; }
+            }
+
             public override Color MenuItemSelected
             {
-                get { return Theme.SurfaceSunken; }
+                get { return Theme.AccentSoft; }
+            }
+
+            public override Color MenuItemSelectedGradientBegin
+            {
+                get { return Theme.AccentSoft; }
+            }
+
+            public override Color MenuItemSelectedGradientEnd
+            {
+                get { return Theme.AccentSoft; }
             }
 
             public override Color MenuItemBorder
             {
-                get { return Theme.SurfaceSunken; }
+                get { return Theme.AccentSoft; }
             }
 
             public override Color ToolStripDropDownBackground

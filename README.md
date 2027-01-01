@@ -2,7 +2,7 @@
 
 Application de changement rapide d’adresse IP pour **Windows** et **macOS**.
 
-Version Windows actuelle : **1.4** (macOS publié : **1.4**)
+Version Windows actuelle : **1.5** (macOS publié : **1.4**)
 
 Site officiel : <https://angelivisions.com/fr/av-ip-switch>
 
@@ -14,7 +14,7 @@ Site officiel : <https://angelivisions.com/fr/av-ip-switch>
 - Passerelle proposée automatiquement depuis l’adresse et le masque.
 - Activation et désactivation des cartes.
 - Test de connectivité et onglet de ping.
-- Onglet **Scan réseaux (Beta)** : sous-réseaux locaux et plages personnalisées, découverte ARP/ICMP, noms NetBIOS/DNS, tableau et détails.
+- Onglet **Scan réseaux (Beta)** : recherche par préfixes numériques (`192`, `192.168`), plages entre préfixes (`0-255`), CIDR, découverte locale multi-protocoles (cache ARP, mDNS, SSDP, WS-Discovery, Art-Net, NetBIOS, écoute passive) et scan actif ARP/ICMP asynchrone.
 - Bouton **Créer un raccourci** : copie l’application dans `Documents` (Windows) ou `/Applications` (macOS) et crée ou met à jour le raccourci sur le Bureau.
 - Interface responsive et thèmes clair/sombre.
 - Interface en **français, anglais, allemand et espagnol**, changeable sans redémarrage.
@@ -46,12 +46,12 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 Le binaire est produit dans :
 
 ```text
-dist/AV IP-Switch v1.4.exe
+dist/AV IP-Switch v1.5.exe
 ```
 
 ## Signature et paquet Windows
 
-La version 1.4 est encore non signée : SmartScreen peut afficher un
+La version 1.5 est encore non signée : SmartScreen peut afficher un
 avertissement. Le pipeline de signature est prêt dans `sign.ps1` et
 `package-windows.ps1`.
 
@@ -64,7 +64,7 @@ Signature Azure Artifact Signing (recommandée) :
   -Package
 ```
 
-Le paquet `dist/av-ip-switch-1.4-windows.zip` contient l'exécutable,
+Le paquet `dist/av-ip-switch-1.5-windows.zip` contient l'exécutable,
 le README quadrilingue, la licence et les empreintes SHA-256. Le modèle
 de README est choisi automatiquement selon la signature : version
 « non signée » ou version « signée Angeli Visions ». Les détails de

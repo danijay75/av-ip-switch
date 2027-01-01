@@ -961,6 +961,37 @@ namespace EasyIpSwitch
             Add("Carte réseau / sous-réseau", "Network card / subnet", "Netzwerkkarte / Subnetz", "Tarjeta de red / subred");
             Add("Plage à scanner", "Range to scan", "Zu scannender Bereich", "Rango a escanear");
             Add("ex. 192.168.1.0/24, 192.168.1.50-60", "e.g. 192.168.1.0/24, 192.168.1.50-60", "z. B. 192.168.1.0/24, 192.168.1.50-60", "p. ej. 192.168.1.0/24, 192.168.1.50-60");
+            Add("ex. 192, 192.168, 0-255, 192.168.1.0/24",
+                "e.g. 192, 192.168, 0-255, 192.168.1.0/24",
+                "z. B. 192, 192.168, 0-255, 192.168.1.0/24",
+                "p. ej. 192, 192.168, 0-255, 192.168.1.0/24");
+            Add("Saisissez un préfixe (192), un intervalle (0-255) ou un CIDR.",
+                "Enter a prefix (192), a range (0-255) or a CIDR.",
+                "Geben Sie ein Präfix (192), einen Bereich (0-255) oder ein CIDR ein.",
+                "Introduzca un prefijo (192), un rango (0-255) o un CIDR.");
+            Add("Plage incomplète ou invalide : {0}",
+                "Incomplete or invalid range: {0}",
+                "Unvollständiger oder ungültiger Bereich: {0}",
+                "Rango incompleto o no válido: {0}");
+            Add("{0} adresse", "{0} address", "{0} Adresse", "{0} dirección");
+            Add("{0} adresses", "{0} addresses", "{0} Adressen", "{0} direcciones");
+            Add("Scan complet", "Full scan", "Vollständiger Scan", "Escaneo completo");
+            Add("Scan intelligent", "Smart scan", "Intelligenter Scan", "Escaneo inteligente");
+            Add("{0} — {1} ({2})", "{0} — {1} ({2})", "{0} — {1} ({2})", "{0} — {1} ({2})");
+            Add("Découverte locale de {0}… {1} machine(s)",
+                "Local discovery of {0}… {1} machine(s)",
+                "Lokale Erkennung von {0}… {1} Gerät(e)",
+                "Descubrimiento local de {0}… {1} máquina(s)");
+            Add("Recherche des sous-réseaux dans {0}… {1}/{2} · {3} machine(s)",
+                "Probing subnets in {0}… {1}/{2} · {3} machine(s)",
+                "Subnetze suchen in {0}… {1}/{2} · {3} Gerät(e)",
+                "Buscando subredes en {0}… {1}/{2} · {3} máquina(s)");
+            Add("Scan de {0}… {1}/{2} · {3} machine(s)",
+                "Scanning {0}… {1}/{2} · {3} machine(s)",
+                "Scan von {0}… {1}/{2} · {3} Gerät(e)",
+                "Escaneando {0}… {1}/{2} · {3} máquina(s)");
+            Add("Cache ARP", "ARP cache", "ARP-Cache", "Caché ARP");
+            Add("Passif", "Passive", "Passiv", "Pasivo");
             Add("Scanner", "Scan", "Scannen", "Escanear");
             Add("Arrêter", "Stop", "Stoppen", "Detener");
             Add("Inclure les agents distants", "Include remote agents", "Remote-Agenten einbeziehen", "Incluir agentes remotos");

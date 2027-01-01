@@ -39,7 +39,7 @@ namespace EasyIpSwitch
             }
         }
 
-        private static byte[] BuildRequest()
+        internal static byte[] BuildRequest()
         {
             List<byte> packet = new List<byte>(50);
             // Transaction, drapeaux, une question, aucune réponse.
