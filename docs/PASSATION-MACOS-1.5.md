@@ -199,3 +199,68 @@ Aligner sur `src/ScanView.cs` et `src/Controls/InputBox.cs` :
 
 4. **Compte rendu de retour** :
    - Ajouter une section `## 5. Compte rendu macOS v1.5` ci-dessous avec le commit `mac/`, les résultats des tests Swift, les empreintes SHA-256 et le lien vers `v1.5-macos`, puis commiter et pousser sur `danijay75/av-ip-switch`.
+
+---
+
+## 5. Compte rendu macOS v1.5
+
+**Date :** 1er janvier 2027  
+**Environnement :** Mac Apple Silicon, macOS 27.3.1 (`26C91`), Swift `6.4.4`, Command Line Tools 27.3 (`MacOSX26.5.sdk` sélectionné automatiquement par `test.sh` et `build-mac.sh`).
+
+### 5.1 Commits et publications
+
+- **Dépôt `danijay75/av-ip-switch` (`main`)** : commit macOS v1.5 **`b42fe2c`** (`18 files changed, 3000 insertions(+), 280 deletions(-)`).
+- **Release GitHub macOS** : [`v1.5-macos`](https://github.com/danijay75/av-ip-switch/releases/tag/v1.5-macos) (7 actifs : 3 DMG, 3 ZIP, `SHA256SUMS.txt`).
+- **Dépôt site web `danijay75/angelivisions` (`main`)** : commit **`236ade7`** :
+  - 3 DMG macOS `1.5` copiés dans `public/downloads/av-ip-switch/` ;
+  - `public/downloads/av-ip-switch/SHA256SUMS.txt` mis à jour (2 lignes Windows `1.5` conservées intactes + 3 lignes macOS `1.5`) ;
+  - `app/av-ip-switch-page/release.json` : `macVersion: "1.5"` (`windowsVersion: "1.5"` et `windowsSha256` inchangés) ;
+  - `app/av-ip-switch-page/content.ts` (FR/EN/DE/ES) : `Windows 1.5 · macOS 1.5`, `sizeMac` passé à `1,6 Mo` / `1.6 MB`, compatibilité Intel ajustée à `macOS 14 (Sonoma)` / `macOS 14` (Apple Silicon reste `macOS 12+`).
+  - Validation : `npm ci --legacy-peer-deps`, `npx tsc --noEmit` et `npm run build` réussis (`0` erreur ; script `perf:check` absent de `package.json`).
+
+### 5.2 Implémentation réalisée dans `mac/`
+
+- Version `1.5` dans `mac/Info.plist`, `AppInfo.swift`, `mac/scripts/build-mac.sh` et les tests (`AppShortcutInstaller` compare déjà dynamiquement à `AppInfo.version`).
+- `Localization.swift` : `L.groupedNumber(_:language:)` et prise en charge de `Int64`.
+- `LocalizationCatalog.swift` : 13 nouvelles clés FR/EN/DE/ES de la section `// Scan réseaux`.
+- `ScanRangeParser.swift` : préfixes (`192`, `192.168`, `192.168.1`), point final et wildcards (`10.`, `192.*`, `192.168.*.*`, `*`), intervalles libres et raccourcis (`0-255`, `0 à 255`, `10-192`, `172.16-172.31`, `192.168.0-10`, `192.168-170`), CIDR partiels/larges (`10.0.0.0/8`, `192/8`, `192.168/16`, `0.0.0.0/0`), aucune limite bloquante, utilitaires 64 bits (`merge`, `totalCount`, `isSmartMode`, `contains`, `isPrivateOrLinkLocal`, `isMulticastOrReserved`, `formatDefaultRange`), `expand` plafonné à `65 536`.
+- `LocalDiscovery.swift` *(nouveau)* : découverte locale sans `root` (`/usr/sbin/arp -an` filtré par interface BSD, `/usr/sbin/netstat -rn -f inet` + repli `SCDynamicStore`, 5 sondes UDP en parallèle : mDNS, SSDP, WS-Discovery, Art-Net, NetBIOS broadcast ; drapeau `.passive` conservé pour compatibilité de modèle).
+- `NetworkScanner.swift` : `ScanPhase` / `ScanProgress`, `ScanHost.merge(from:)`, `localSubnets(from:includeApipa:)`, planificateurs `buildFullActiveTargets`, `buildSentinelProbes` et `buildSmartActiveTargets` (aucun scan actif de l'espace public Internet), moteur hybride asynchrone (*Scan complet* / *Scan intelligent*, concurrence socket plafonnée à `64`).
+- `Views/ScanView.swift` : interfaces APIPA incluses, menu déroulant de suggestions (popover explicite **blanc en mode sombre / sombre en mode clair**) démarrant impérativement par `192.168.0`, aperçu en direct sous le champ plage, suppression de la modale `> 4 096`, fusion des résultats en direct et libellé combiné des sources dans Détails.
+- Documentation mise à jour : `README.md`, `mac/README.md`, `mac/PLAN-ACTION-MACOS.md`, `mac/ETAT-DU-PROJET-MACOS.md` (section 26).
+
+### 5.3 Tests Swift et vérifications binaires
+
+- **Tests Swift** (`bash mac/scripts/test.sh --scratch-path /tmp/av-ip-switch-swiftpm`) :
+  - `✔ Test run with 74 tests in 8 suites passed after 0.110 seconds.`
+- **Build universel hors pCloud** (`bash /tmp/av-ip-switch-mac-build/scripts/build-mac.sh --universal`) :
+  - **Note d'outillage CLT 27.3** : `MacOSX27.3.sdk` omet `libSwiftUIMacros.dylib` (auto-bascule vers `MacOSX26.5.sdk`), et `libswiftCompatibility*.a` n'a plus de tranche `x86_64` : `build-mac.sh` cible donc **`x86_64-apple-macosx14.0`** (`LSMinimumSystemVersion = 14.0` pour Intel) et conserve **`arm64-apple-macosx12.0`** (`LSMinimumSystemVersion = 12.0` pour Apple Silicon / Universel).
+  - `file` : Intel `Mach-O 64-bit executable x86_64`, Apple Silicon `Mach-O 64-bit executable arm64`.
+  - `lipo -info` : Universel `x86_64 arm64`.
+  - `vtool -show-build` : `x86_64 minos 14.0`, `arm64 minos 12.0`.
+  - `codesign --verify --deep --strict --verbose=2` : `valid on disk` et `satisfies its Designated Requirement` sur les 3 `.app`.
+  - `plutil -p` : `AV IP-Switch`, `com.angelivisions.avipswitch`, `1.5`, `LSMinimumSystemVersion` `12.0` (Apple Silicon / Universel) et `14.0` (Intel).
+  - `hdiutil verify` : `VALID` sur les 3 `.dmg`.
+
+### 5.4 Artefacts macOS v1.5 et empreintes SHA-256
+
+| Fichier | Taille (octets) | SHA-256 |
+|---|---|---|
+| `av-ip-switch-1.5-macos-apple-silicon.dmg` | 1 629 332 | `586339924bc9b80f07fe549fadae514cc077066a8544c2c3d852739730a2e1fd` |
+| `av-ip-switch-1.5-macos-intel.dmg` | 1 701 508 | `b9aee2fb16eb4890b385821272df8c5e291113f58e9ef4fcd9bfa9c804d95ec3` |
+| `av-ip-switch-1.5-macos-universal.dmg` | 2 545 458 | `ec07ed297c70ab087e25be31eb08626681cdf301a17de83d7f76e3f310c6e441` |
+| `av-ip-switch-1.5-macos-apple-silicon.zip` | 1 080 747 | `b6ca41cb051abcf014f85c1cd66155bd2e7508074fa364b333395a72f0a4219f` |
+| `av-ip-switch-1.5-macos-intel.zip` | 1 140 646 | `90365909afbff247a97402999891ab85555020b99e4b76ac98f00cb32adb679b` |
+| `av-ip-switch-1.5-macos-universal.zip` | 1 859 843 | `7f53f64089f51a705f55b5243199c053ac9047cd619a1d7718bcd0db44f04c29` |
+
+### 5.5 Déploiement final en production (côté Windows)
+
+Depuis le poste Windows dans `angeli-visions-website` :
+
+```powershell
+git fetch origin
+git reset --hard origin/main
+.\.agent\deploy.ps1
+```
+
+Vérifier ensuite <https://angelivisions.com/fr/av-ip-switch> (ainsi que `/en`, `/de`, `/es`) : affichage **Windows 1.5 · macOS 1.5**, liens de téléchargement `1.5` fonctionnels et `https://angelivisions.com/downloads/av-ip-switch/SHA256SUMS.txt` à jour.
